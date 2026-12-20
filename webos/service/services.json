@@ -1,0 +1,10 @@
+{
+  "id": "com.bestiptv.tv.service",
+  "description": "Best IPTV background service",
+  "services": [
+    {
+      "name": "com.bestiptv.tv.service",
+      "description": "Third-party EPG (XMLTV) and API proxy"
+    }
+  ]
+}

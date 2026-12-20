@@ -1,0 +1,20 @@
+{
+  "id": "com.bestiptv.tv",
+  "version": "1.5.0",
+  "vendor": "Best IPTV",
+  "type": "web",
+  "main": "index.html",
+  "title": "Best IPTV",
+  "icon": "icon.png",
+  "largeIcon": "largeIcon.png",
+  "bgColor": "#0b1418",
+  "iconColor": "#1aa6c4",
+  "disableBackHistoryAPI": true,
+  "supportTouchMode": "virtual",
+  "handlesRelaunch": true,
+  "requiredACG": [],
+  "requiredPermissions": [
+    "activity.operation",
+    "time.query"
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "com.bestiptv.tv.service",
+  "version": "1.5.0",
+  "description": "Best IPTV: XMLTV guide loader and playlist fetcher",
+  "main": "service.js"
+}

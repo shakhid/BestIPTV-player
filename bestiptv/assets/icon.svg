@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" width="256" height="256">
+  <rect width="150" height="150" rx="34" fill="#FFFFFF"/>
+  <path d="M66 18 L30 18 Q14 18 14 34 L14 100 Q14 116 30 116 L66 116" fill="none" stroke="#FF3B5C" stroke-width="11" stroke-linecap="round"/>
+  <path d="M84 18 L120 18 Q136 18 136 34 L136 100 Q136 116 120 116 L84 116" fill="none" stroke="#1E2A4A" stroke-width="11" stroke-linecap="round"/>
+  <circle cx="63" cy="134" r="4.5" fill="#1E2A4A"/><circle cx="75" cy="134" r="4.5" fill="#1E2A4A"/><circle cx="87" cy="134" r="4.5" fill="#1E2A4A"/>
+  <g transform="translate(75 67) scale(1.35) translate(-75 -68)">
+    <polygon points="67,46 89,59 67,72" fill="#1E2A4A" stroke="#1E2A4A" stroke-width="6" stroke-linejoin="round"/>
+    <rect x="53" y="79" width="44" height="17" rx="8.5" fill="#FF3B5C"/>
+    <text x="75" y="92" text-anchor="middle" font-family="DejaVu Sans, Segoe UI, Arial, sans-serif" font-weight="bold" font-size="12" letter-spacing="1" fill="#FFFFFF">LIVE</text>
+  </g>
+</svg>

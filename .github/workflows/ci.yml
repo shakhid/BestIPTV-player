@@ -1,0 +1,31 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    env:
+      QT_QPA_PLATFORM: offscreen
+      QT_AUDIO_BACKEND: pulseaudio
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: System libraries for Qt (offscreen)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libgl1 libglib2.0-0 libxkbcommon0 libdbus-1-3 \
+            libfontconfig1 libpulse0 libxcb-cursor0 libva2 libva-drm2
+      - name: Python dependencies
+        run: pip install -r requirements.txt
+      - name: Tests
+        run: |
+          for t in i18n m3u security errlog epg_defaults appupdate; do
+            echo "== test_$t"; python tests/test_$t.py
+          done

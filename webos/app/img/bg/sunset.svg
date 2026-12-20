@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a5e"/><stop offset=".45" stop-color="#d9677a"/><stop offset=".62" stop-color="#ffb36b"/><stop offset="1" stop-color="#ffd9a0"/></linearGradient>
+<radialGradient id="sun" cx="1250" cy="610" r="260" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#fff5d6"/><stop offset=".25" stop-color="#ffd27a" stop-opacity=".9"/><stop offset="1" stop-color="#ff9b6b" stop-opacity="0"/></radialGradient>
+<linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b4f8f"/><stop offset="1" stop-color="#0e1430"/></linearGradient>
+</defs>
+<rect width="1920" height="1080" fill="url(#sky)"/>
+<circle cx="1250" cy="610" r="260" fill="url(#sun)"/>
+<circle cx="1250" cy="640" r="70" fill="#fff1c9"/>
+<path d="M0 560 L180 430 L320 520 L470 380 L640 540 L760 470 L900 600 L0 600Z" fill="#6b3d72" opacity=".75"/>
+<path d="M700 640 L900 500 L1040 590 L1180 520 L1400 650 L1600 480 L1780 590 L1920 520 L1920 680 L700 680Z" fill="#583468" opacity=".8"/>
+<path d="M0 640 L260 520 L420 610 L600 540 L820 680 L0 700Z" fill="#3e2553"/>
+<rect y="670" width="1920" height="410" fill="url(#sea)"/>
+<g fill="#ffd9a0" opacity=".55"><rect x="1150" y="690" width="200" height="5" rx="2"/><rect x="1110" y="720" width="280" height="4" rx="2"/><rect x="1180" y="755" width="150" height="4" rx="2"/><rect x="1090" y="800" width="320" height="3" rx="2"/><rect x="1160" y="850" width="190" height="3" rx="2"/></g>
+<path d="M0 860 Q300 800 560 880 T1100 900 T1920 860 L1920 1080 L0 1080Z" fill="#0a0d22"/>
+<path d="M120 870 l20 -160 l14 0 l20 160z" fill="#0a0d22"/><circle cx="147" cy="700" r="70" fill="#0a0d22"/>
+<circle cx="250" cy="720" r="50" fill="#0a0d22"/><rect x="246" y="740" width="8" height="140" fill="#0a0d22"/>
+</svg>

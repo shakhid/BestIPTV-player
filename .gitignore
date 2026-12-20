@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.spec.bak
+packaging/dist/
+packaging/build/
+packaging/BestIPTV-Setup-*.exe
+.venv/
+
+# webOS build output
+webos/out/
+webos/tools/node_modules/
+*.ipk
