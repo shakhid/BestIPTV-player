@@ -1,6 +1,6 @@
 # Best IPTV
 
-Un reproductor de listas IPTV M3U para Windows. Versión 1.2.0.
+Un reproductor de listas IPTV M3U para Windows. Versión 1.2.1.
 Abre una lista desde un archivo o un enlace directo, muestra la guía de programación XMLTV (de la lista
 o de fuentes externas) y el archivo y el avance/retroceso para canales con catchup.
 

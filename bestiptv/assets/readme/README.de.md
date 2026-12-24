@@ -1,6 +1,6 @@
 # Best IPTV
 
-Ein Player für M3U-IPTV-Playlists für Windows. Version 1.2.0.
+Ein Player für M3U-IPTV-Playlists für Windows. Version 1.2.1.
 Er öffnet eine Playlist aus einer Datei oder über einen direkten Link, zeigt das XMLTV-Programm (aus der
 Playlist oder aus externen Quellen) sowie Archiv und Spulen für Sender mit Catchup.
 

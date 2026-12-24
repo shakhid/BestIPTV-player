@@ -170,7 +170,7 @@ from bestiptv import i18n as _i18n
 _texts = {}
 for _l in _i18n.SUPPORTED:
     _t = readme_text(_l)
-    assert "Best IPTV" in _t and _t.count("\n## ") >= 25 and "1.2.0" in _t, _l
+    assert "Best IPTV" in _t and _t.count("\n## ") >= 25 and "1.2.1" in _t, _l
     _texts[_l] = _t
 assert len(set(_texts.values())) == len(_i18n.SUPPORTED)       # у каждого языка свой README
 # «О программе» → «Инструкция»: на каждом языке своя, с разделами о порядке каналов и EPG

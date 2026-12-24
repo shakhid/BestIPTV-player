@@ -35,7 +35,7 @@
     backAction: 'stop',      // Back from the player: stop | bg (keep playing behind the menus)
     bgDim: 0.5,              // darkening of the video behind the menus (bg mode)
     miniHide: 5,             // mini list hides after N s idle, 0 = never
-    ckRed: 'search', ckGreen: 'fav', ckYellow: 'prev', ckBlue: 'swap',   // 1.2.9: colour keys in the guide / mini list over the video
+    ckRed: 'swap', ckGreen: 'fav', ckYellow: 'search', ckBlue: 'prev', ck151: false,   // 1.2.9 (new defaults in 1.5.1): colour keys in the guide / mini list over the video
     guideHide: 10,           // 1.2.8: programme guide over the video hides after N s idle, 0 = never
     upAction: 'osd',         // ▲ with the panel hidden: mini | osd | guide | prev | none
     epgInterval: 12,         // third-party EPG refresh, hours
@@ -82,6 +82,13 @@
       // 1.2.3: the TV-grid view (5) was removed
       if (data.defView === 5) data.defView = 1;
       if (raw && o && o.bgIdle === undefined) { if (data.osdHide === 6) data.osdHide = 5; if (data.miniHide === 6) data.miniHide = 5; }
+      // 1.5.1: red = programme everywhere. Keys still on their old default get the new one, once; chosen ones stay
+      if (raw && o && !data.ck151) {
+        if (data.ckRed === 'search') data.ckRed = 'swap';
+        if (data.ckYellow === 'prev') data.ckYellow = 'search';
+        if (data.ckBlue === 'swap') data.ckBlue = 'prev';
+      }
+      data.ck151 = true;
     } catch (e) {}
     // ensure sources shape
     if (!Array.isArray(data.epgSources)) data.epgSources = clone(DEFAULTS.epgSources);
@@ -104,6 +111,21 @@
       saveTimer = null;
       try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}
     }, 120);
+  }
+  // 1.5.2: Настройки → О программе → «Сбросить настройки». Not settings, so they stay: playlists and
+  // own EPG sources, favourites, everything hidden / locked / put in order by hand, the PIN (else a reset would
+  // open the locked channels), and what was watched
+  var KEEP = ['localPls',
+    'favorites', 'favList', 'favOrder', 'hidden', 'hiddenCats', 'locked', 'lockedCats', 'pin',
+    'chSort', 'chOrder', 'catSort', 'catOrder', 'catRecent', 'playCount', 'history', 'archPos', 'audioByChannel',
+    'lastPlaylistId', 'lastGroupId', 'lastChannelUid'];
+  function resetSettings() {
+    var own = data.epgSources.filter(function (s) { return s && !DEFAULTS.epgSources.some(function (d) { return d.url === s.url; }); });
+    for (var k in DEFAULTS) if (KEEP.indexOf(k) < 0) data[k] = clone(DEFAULTS[k]);
+    data.epgSources = data.epgSources.concat(own);
+    data.ck151 = data.srcAdded134 = true;     // the one-time migrations are done
+    clearTimeout(saveTimer); saveTimer = null;
+    try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}   // now: the page reloads right after
   }
   function get(k) { return data[k]; }
   function set(k, v) { data[k] = v; save(); }
@@ -148,7 +170,7 @@
   }
 
   g.Store = {
-    load: load, save: save, get: get, set: set, all: function () { return data; },
+    load: load, save: save, resetSettings: resetSettings, get: get, set: set, all: function () { return data; },
     isFav: isFav, toggleFav: toggleFav, favUids: favUids, moveFav: moveFav,
     setAudio: setAudio, getAudio: getAudio, pushHistory: pushHistory, countPlay: countPlay, noteCat: noteCat,
     activeSources: activeSources, DEFAULTS: DEFAULTS

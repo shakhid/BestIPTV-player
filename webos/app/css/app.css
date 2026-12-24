@@ -955,6 +955,9 @@ body.hub .rail .ri.live svg { width: 40px; height: 40px; }
 body.hub.railon .rail .ri.live { width: auto; height: 80px; }
 body.hub.railon .rail .ri.live span { font-size: 22px; white-space: normal; line-height: 1.15; max-height: 2.4em; overflow: hidden; }
 body.hub .rail .ri.live.focus { box-shadow: 0 0 0 4px #fff !important; }
+/* 1.5.1: accent fill only while it is the highlighted item (like .backchip); otherwise neutral with an accent icon */
+body.hub .rail .ri.live:not(.focus) { background: var(--h-s2); color: var(--txt); box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+body.hub .rail .ri.live:not(.focus) svg { fill: var(--h-acc); }
 /* 1.1.0: key hint = pills coloured like the remote's keys, the action inside */
 .hint.keys { display: flex; gap: 12px; align-items: center; background: transparent !important; padding: 0; text-shadow: none; }
 .kh { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 18px; border-radius: 19px; font-size: 19px; font-weight: 700; color: #fff;

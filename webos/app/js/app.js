@@ -120,7 +120,7 @@
   // opacity of panels (lower = more transparent), 10 % steps
   var OV_ALPHAS = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9];
   // colour key shown under a top button (the remote's coloured button that does the same)
-  var BTN_KEY = { guide: 'red', refresh: 'red', fav: 'green', audio: 'green', edit: 'green', sort: 'yellow', settings: 'yellow', view: 'blue' };
+  var BTN_KEY = { guide: 'red', refresh: 'red', fav: 'green', edit: 'green', audio: 'yellow', sort: 'yellow', settings: 'blue', prev: 'blue' };
   function pillBtn(icon, label, focus) {
     var k = BTN_KEY[icon];
     return '<div class="pillbtn' + (focus ? ' focus' : '') + '"' + (k ? ' data-k="' + k + '"' : '') + '>' +
@@ -457,7 +457,7 @@
         S.playlists = S.playlists.filter(function (x) { return x.id !== lp.id; });
         if (S.curPlaylist && S.curPlaylist.id === lp.id) { stopVideo(); S.curPlaylist = null; S.channelsAll = []; S.rawChans = null; S.channels = []; S.groups = []; S.playChannel = null; }
         S.plIndex = Math.min(S.plIndex, S.playlists.length); S.plZone = 'list'; showPlaylists(); toast(tr('pl_deleted'));
-      }, false);
+      });
     });
   }
   // «Добавить плейлист»: link with the on-screen keyboard / USB stick / phone (QR code)
@@ -561,12 +561,22 @@
     if (S.playlists.length) { S.homeAfterLoad = false; enterPlaylist(S.curPlaylist || S.playlists[0], false); }
     return false;
   }
+  // 1.5.2: «Каналы» opens the list at once (the categories are its left column; before, the folders came first).
+  // The category stays, except Избранное (it has its own item) → «Все»; the highlight is on the playing / last channel
+  function railChannels() {
+    if (!S.channelsAll.length) { if (S.playlists.length) { S.homeAfterLoad = false; enterPlaylist(S.curPlaylist || S.playlists[0], false, ALL_ID); } return; }
+    if (S.screen === 'channels' && !S.favMode) { updateRail(); hubZone('list'); return; }
+    if (!S.groups[S.groupIndex] || S.groupIndex === FAV_IDX) S.groupIndex = ALL_IDX;
+    openChannelsScreen(false);
+    var c = S.playChannel || S.byUid[Store.get('lastChannelUid')], i = c ? indexInList(c) : 0;
+    if (i) { S.chIndex = i; showChannels(); }
+  }
   function railGo(i) {
     S.railFocus = false; document.body.classList.remove('railon');
     var k = RAIL[i][0];
     if (k === 'live') { returnToChannel(); return; }
     if (k === 'home') showHome();
-    else if (k === 'tv') needChannels(function () { S.fZone = 'grid'; showFolders(); });
+    else if (k === 'tv') railChannels();
     // 1.2.3: the TV-grid view is gone; «Программа» opens the guide of the playing / last channel
     else if (k === 'guide') needChannels(function () {
       var c = S.playChannel || heroChannel() || S.channelsAll[0]; if (!c) return;
@@ -1477,6 +1487,7 @@
     else if (k === 'chup') { if (n) { S.chIndex = Math.max(0, S.chIndex - rowsPerPage * cols); afterChMove(); } }   // page up
     else if (k === 'chdown') { if (n) { S.chIndex = Math.min(n - 1, S.chIndex + rowsPerPage * cols); afterChMove(); } } // page down
     else if (k === 'ok') { if (S.channels[S.chIndex]) playChannel(S.channels[S.chIndex]); }
+    else if (S.fromPlayer && CK_KEYS[k]) ckRun(k, 'list', S.channels[S.chIndex]);
     else if (k === 'red' || k === 'guide') { openGuide(S.channels[S.chIndex]); }
     else if (k === 'green') { toggleFav(S.channels[S.chIndex]); }
     else if (k === 'yellow') openSortPick();
@@ -1545,6 +1556,7 @@
   function openCatEdit() {
     if (!S.channelsAll.length) { toast(tr('ce_nopl')); return; }
     S.ce = { list: orderedGroups(true), i: 0, marked: {} };
+    S.ce.was = S.ce.list.map(function (x) { return String(x.id); }).join('|');
     S.overlay = 'catedit'; renderCatEdit();
   }
   function renderCatEdit() {
@@ -1581,9 +1593,11 @@
     }
     if (k === 'yellow' || k === 'back') {
       var d = document.querySelector('.dialog.catedit'); if (d) d.remove(); S.overlay = null;
-      var h = {}; e.list.forEach(function (x) { if (x.hidden) h[String(x.id)] = x.title; });
+      // 1.5.1: hidden categories of other playlists stay hidden; the order becomes «Ручная» only when it was changed
+      var h = Store.get('hiddenCats') || {}; e.list.forEach(function (x) { if (x.hidden) h[String(x.id)] = x.title; else delete h[String(x.id)]; });
       Store.set('hiddenCats', h);
-      saveCatOrder(e.list.map(function (x) { return x.id; }));
+      var ids2 = e.list.map(function (x) { return String(x.id); });
+      if (ids2.join('|') !== e.was) saveCatOrder(ids2);
       if (!S.rawChans) S.rawChans = S.channelsAll.slice();
       reapplyHidden(); S.ce = null; toast(tr('mv_done')); renderSettingsOpts();
     }
@@ -1816,12 +1830,21 @@
     sw.f = cur;
   }, 5000);
 
+  // 1.5.1: Settings → Плеер → «Язык звука по умолчанию»; streams name a language in 2 or 3 letters
+  var AUDIO_LANG = { ru: ['Русский', 'rus'], en: ['English', 'eng'], uk: ['Українська', 'ukr'], nl: ['Nederlands', 'nld', 'dut'], de: ['Deutsch', 'deu', 'ger'],
+    fr: ['Français', 'fra', 'fre'], es: ['Español', 'spa'], it: ['Italiano', 'ita'], pl: ['Polski', 'pol'], tr: ['Türkçe', 'tur'] };
+  var AUDIO_LANGS = [''].concat(Object.keys(AUDIO_LANG));
+  function audioLangName(v) { return AUDIO_LANG[v] ? AUDIO_LANG[v][0] : tr('al_stream'); }
+  function isAudioLang(trackLang, v) {
+    var l = String(trackLang || '').toLowerCase().split(/[-_]/)[0];
+    return !!l && (l === v || (AUDIO_LANG[v] || []).indexOf(l, 1) > 0);
+  }
   function applyAudioPref() {
     var tracks = $video.audioTracks; if (!tracks || !tracks.length) return;
     var c = S.playChannel; if (!c) return;
     var want = Store.get('audioMem') ? Store.getAudio(c.uid) : -1;
     if (want < 0 && Store.get('audioLang')) {
-      for (var i = 0; i < tracks.length; i++) { if ((tracks[i].language || '').toLowerCase().indexOf(Store.get('audioLang').toLowerCase()) === 0) { want = i; break; } }
+      for (var i = 0; i < tracks.length; i++) { if (isAudioLang(tracks[i].language, Store.get('audioLang'))) { want = i; break; } }
     }
     if (want >= 0 && want < tracks.length) { for (var j = 0; j < tracks.length; j++) tracks[j].enabled = (j === want); }
   }
@@ -1840,12 +1863,11 @@
     top.appendChild(tw);
     var right = UI.el('div', 'rightcol');
     var btns = UI.el('div', 'btns');
-    // 1.1.5 «Современный»: the four buttons are the remote's colour keys in order — red, green, yellow, blue
-    var HUBK = ['red', 'green', 'yellow', 'blue'];
-    [['prev', tr('prevChannel')], ['guide', tr('guide')], ['audio', tr('audio')], ['back', tr('back')]].forEach(function (b, i) {
-      var h = pillBtn(b[0], b[1], S.osdZone === 'topbtn' && S.osdBtn === i);
-      if (isHub()) h = h.replace(/ data-k="[a-z]+"/, '').replace('<div class="pillbtn', '<div data-k="' + HUBK[i] + '" class="pillbtn');
-      btns.insertAdjacentHTML('beforeend', h);
+    // the four buttons are the remote's colour keys in order — red, green, yellow, blue (BTN_KEY).
+    // 1.5.1: red = programme and green = favourite on every screen; «Назад» left the row (the Back key does it)
+    var isF = !!(S.playChannel && Store.isFav(S.playChannel.uid));
+    [['guide', tr('guide')], ['fav', tr(isF ? 'h_infav' : 'h_tofav')], ['audio', tr('audio')], ['prev', tr('prevChannel')]].forEach(function (b, i) {
+      btns.insertAdjacentHTML('beforeend', pillBtn(b[0], b[1], S.osdZone === 'topbtn' && S.osdBtn === i));
     });
     right.appendChild(btns); right.appendChild(UI.el('div', 'colorstrip'));
     var n = new Date(); right.appendChild(UI.el('div', 'clock', '<span class="date">' + UI.esc(UI.fmtDate(n)) + '</span>' + UI.fmtClock(n)));
@@ -2036,21 +2058,16 @@
     if (k === 'ff') { seekBy(1); return; }
     if (k === 'stop') { goLive(); return; }
     if (k === 'guide') { openGuide(S.playChannel); return; }
-    if (isHub()) {   // 1.1.5: colour keys = the four panel buttons (prev channel, guide, audio, back)
-      if (k === 'red') { if (S.prevChannel) playChannel(S.prevChannel); return; }
-      if (k === 'green') { openGuide(S.playChannel); return; }
-      if (k === 'yellow') { nextAudio(); return; }
-      if (k === 'blue') { S.osd = false; backToList(); return; }
-    }
-    if (k === 'red') { openGuide(S.playChannel); return; }
-    if (k === 'green') { nextAudio(); return; }
+    // colour keys = the four panel buttons (1.5.1: programme, favourite, audio, previous channel; every theme)
+    var ck = ['red', 'green', 'yellow', 'blue'].indexOf(k);
+    if (ck >= 0) { osdTopAction(ck); return; }
     if (!S.osd) {
-      // 1.0.9: OK opens the channel list over the video (Settings → Плеер → «Кнопка OK в плеере»); Info = panel
+      // 1.0.9: OK opens the channel list over the video (Settings → Плеер → Кнопки пульта → «Кнопка OK в плеере»); Info = panel
       // 1.3.9: the panel always opens with «Пауза» highlighted (was «Каналы»); ◀ ▶ reach «Каналы» and the rest
       if (k === 'ok') { var oa = Store.get('okAction') || 'list'; if (oa === 'list') openChannelOverlay(); else if (oa === 'mini') openMiniList(); else { S.osdZone = 'play'; showOsd(); } return; }
       if (k === 'info') { S.osdZone = 'play'; showOsd(); return; }
       if (k === 'down') { openMiniList(); return; }
-      if (k === 'up') {   // Settings → Плеер → «Кнопка ▲ в плеере»
+      if (k === 'up') {   // Settings → Плеер → Кнопки пульта → «Кнопка ▲ в плеере»
         var ua = Store.get('upAction') || 'mini';
         if (ua === 'mini') openMiniList();
         else if (ua === 'guide') openGuide(S.playChannel);
@@ -2114,10 +2131,11 @@
     else if (k === 'info' || k === 'back') { S.osd = false; renderPlayer(); }
   }
   function osdTopAction(i) {
-    if (i === 0) { if (S.prevChannel) playChannel(S.prevChannel); }
-    else if (i === 1) openGuide(S.playChannel);
+    if (i === 0) openGuide(S.playChannel);
+    else if (i === 1) { toggleFav(S.playChannel); if (S.osd) { renderPlayer(); autoHideOsd(); } }
     else if (i === 2) nextAudio();
-    else backToList();
+    else if (S.prevChannel) playChannel(S.prevChannel);
+    else toast(tr('ck_noprev'));
   }
   function togglePlay() {
     try {
@@ -2169,8 +2187,8 @@
     renderMini();
   }
   // ---- 1.2.9: colour keys in the programme guide and the mini list over the video. Each key's
-  // action is chosen in Settings → Плеер; defaults: red search, green favourite, yellow previous
-  // channel, blue programme ⇄ channel list. The keys are shown as a hint bar at the bottom.
+  // action is chosen in Settings → Плеер; defaults (1.5.1): red programme ⇄ channel list, green
+  // favourite, yellow search, blue previous channel. Also in the full channel list over the video. The keys are shown as a hint bar at the bottom.
   var CK_KEYS = { red: 'ckRed', green: 'ckGreen', yellow: 'ckYellow', blue: 'ckBlue' };
   var CK_ACTIONS = ['search', 'fav', 'prev', 'swap', 'audio', 'none'];
   function ckAct(color) { var v = Store.get(CK_KEYS[color]); return CK_ACTIONS.indexOf(v) >= 0 ? v : 'none'; }
@@ -2185,10 +2203,17 @@
       var a = ckAct(k); if (a === 'none') return;
       h += '<span class="kh ' + k + '">' + UI.esc(ckLabel(a, ctx, c)) + '</span>';
     });
+    if (ctx === 'guide') h += '<span class="kh"><b>CH ±</b>' + UI.esc(tr('kh_chstep')) + '</span>';   // 1.5.2
     return UI.el('div', 'hint keys ckeys ck-' + ctx, h);
   }
   function ckRun(color, ctx, c) {
     var a = ckAct(color);
+    if (ctx === 'list') {   // 1.5.1: the full channel list over the video (S.screen is 'channels' there)
+      if (a === 'fav') { toggleFav(c); return; }
+      if (a === 'swap') { openGuide(c); return; }
+      if (a === 'prev' && !S.prevChannel) { toast(tr('ck_noprev')); return; }
+      if (a === 'search' || a === 'prev') { clearTimeout(chanlistTimer); S.screen = 'player'; S.fromPlayer = false; }
+    }
     if (a === 'search') {
       clearTimeout(miniTimer); clearTimeout(guideTimer);
       S.overlay = null; S.guidePrev = null; openSearch();
@@ -2297,9 +2322,10 @@
     S.guideDay = day; S.guideFwd = Math.max(EPG.fwdDays(), day);
     var extra = (S.pRes || []).filter(function (p) { return p.c.uid === c.uid; });
     EPG.resolve(c, function (r) {
+      if (S.overlay !== 'guide' || S.guideChannel !== c) return;
       var progs = (r.progs || []).slice(), last = progs.length ? progs[progs.length - 1].stop : 0;
       extra.forEach(function (p) { if (p.start >= last) progs.push({ start: p.start, stop: p.stop, title: p.title, desc: '' }); });
-      S.guideProgs = progs; S.guideBadge = r.badge; renderGuide();
+      S.guideLoading = false; S.guideProgs = progs; S.guideBadge = r.badge; renderGuide();
     });
   }
   function openGuide(c) {
@@ -2308,8 +2334,28 @@
     S.guidePrev = (S.overlay === 'chanlist') ? 'chanlist' : null;
     clearTimeout(osdTimer);
     S.overlay = 'guide'; S.guideChannel = c; S.guideDay = 0; S.guideIndex = -1;
-    EPG.resolve(c, function (r) { S.guideProgs = r.progs; S.guideBadge = r.badge; renderGuide(); });
+    guideLoad(c);
     guideAutoHide();
+  }
+  function guideLoad(c) {
+    EPG.resolve(c, function (r) {
+      if (S.overlay !== 'guide' || S.guideChannel !== c) return;   // closed, or CH± went on to another channel
+      if (S.guideLoading) S.guideIndex = -1;                       // stand on the current programme, not on «Загрузка…»
+      S.guideLoading = false; S.guideProgs = r.progs; S.guideBadge = r.badge; renderGuide();
+    });
+  }
+  // 1.5.2: CH+ / CH− in the guide: the next / previous channel's guide, same day, same direction as in the player.
+  // Goes through the open category; a channel that is not in it (Главная, search) through «Все»
+  var guideStepT = null;
+  function guideStep(d) {
+    var at = function (l) { for (var i = 0; i < l.length; i++) if (l[i].uid === S.guideChannel.uid) return i; return -1; };
+    var list = S.channels, i = at(list);
+    if (i < 0) { list = S.channelsAll; i = at(list); }
+    if (i < 0 || list.length < 2) return;
+    var c = S.guideChannel = list[(i + d + list.length) % list.length];
+    S.guideIndex = -1; S.guideAt = 0; S.guideProgs = []; S.guideBadge = false; S.guideLoading = true;
+    renderGuide();                                                // the name at once, the programmes when the keys rest
+    clearTimeout(guideStepT); guideStepT = setTimeout(function () { if (S.overlay === 'guide' && S.guideChannel === c) guideLoad(c); }, 200);
   }
   // 1.2.8: over the video the programme guide hides itself after N s without a key press
   // (Settings → Плеер → «Скрывать программу передач», 0 = never)
@@ -2342,7 +2388,7 @@
     var day = new Date(); day.setHours(0, 0, 0, 0); day.setDate(day.getDate() + S.guideDay);
     var dayStart = day.getTime(), dayEnd = dayStart + 86400000;
     var list = S.guideProgs.filter(function (p) { return p.stop > dayStart && p.start < dayEnd; });
-    if (!list.length) body.appendChild(UI.el('div', 'gi', '<div class="gmain"><div class="tt">' + tr('noProgram') + '</div></div>'));
+    if (!list.length) body.appendChild(UI.el('div', 'gi', '<div class="gmain"><div class="tt">' + tr(S.guideLoading ? 'loading' : 'noProgram') + '</div></div>'));
     var cur = EPG.current(S.guideProgs);
     if (S.guideIndex < 0) {
       S.guideIndex = 0;
@@ -2381,6 +2427,7 @@
   function guideKey(k) {
     guideAutoHide();
     if (S.screen === 'player' && CK_KEYS[k]) { ckRun(k, 'guide', S.guideChannel); return; }
+    if (k === 'chup' || k === 'chdown') { guideStep(k === 'chup' ? 1 : -1); return; }
     var body = document.getElementById('scroller'); var items = body ? body.querySelectorAll('.gi') : [];
     if (k === 'up' || k === 'down') {
       var ni = k === 'up' ? Math.max(0, S.guideIndex - 1) : Math.min(items.length - 1, S.guideIndex + 1);
@@ -2393,16 +2440,23 @@
     else if (k === 'left') { if (S.guideDay > guideRange()[0]) { S.guideDay--; S.guideIndex = 0; renderGuide(); } }
     else if (k === 'right') { if (S.guideDay < guideRange()[1]) { S.guideDay++; S.guideIndex = 0; renderGuide(); } }
     else if (k === 'ok') { playArchiveMaybe(items[S.guideIndex]); }
-    else if (k === 'back' || k === 'red' || (isHub() && k === 'green')) { closeGuide(); }   // 1.1.5: green opens it from the player in «Современный»
+    else if (k === 'back' || k === 'red') { closeGuide(); }
   }
   function playArchiveMaybe(gi) {
     if (!gi) { closeGuide(); return; }
     var c = S.guideChannel;
     if (gi.dataset.archive === '1' && c.haveArchive && c.href) {
-      S.overlay = null; S.screen = 'player'; document.body.classList.add('playing');
+      var start = parseInt(gi.dataset.start, 10);
+      // 1.5.2: another channel than the one on screen starts like from a list (PIN, previous channel, CH± order)
+      if (S.screen !== 'player' || !S.playChannel || S.playChannel.uid !== c.uid) {
+        closeGuide();
+        if (!S.channels.some(function (x) { return x.uid === c.uid; })) { S.groupIndex = ALL_IDX; filterChannels(); }
+        S.chIndex = indexInList(c); S.fromPlayer = false; playChannel(c, start); return;
+      }
+      S.overlay = null; document.body.classList.add('playing');
       archSave();
       S.playChannel = c; S.osd = true;
-      playAt(archResume(c, parseInt(gi.dataset.start, 10)));
+      playAt(archResume(c, start));
       renderPlayer(); autoHideOsd();
     } else { closeGuide(); }
   }
@@ -2412,7 +2466,11 @@
     if (S.guideFromSearch) { S.guideFromSearch = false; S.guideFwd = 0; openSearch(true); return; }
     if (S.screen === 'player') { S.osd = true; renderPlayer(); autoHideOsd(); }
     else if (S.screen === 'home') showHome();
-    else showChannels();
+    else {
+      // 1.5.2: the list stands on the channel CH± ended on
+      if (S.guideChannel) for (var i = 0; i < S.channels.length; i++) if (S.channels[i].uid === S.guideChannel.uid) S.chIndex = i;
+      showChannels();
+    }
   }
 
   // ============================================================== AUDIO dialog
@@ -2900,6 +2958,7 @@
   }
   function secTitle(sec) {
     if (sec === 'about') return tr('about');
+    if (sec === 'keys') return tr('o_keys');
     return tr('s_' + sec);
   }
   function optionList(sec) {
@@ -2910,18 +2969,15 @@
       if (isHub()) o.push({ k: 'homeLive', label: tr('o_homelive'), sub: tr('o_homelive_sub'), val: Store.get('homeLive') !== false ? tr('on') : tr('off'), help: tr('o_homelive_help') });
       o.push({ k: 'okHold', label: tr('o_okhold'), sub: tr('o_okhold_sub'), val: String(okHoldSec()).replace('.', ',') + ' ' + tr('sec'), help: tr('o_okhold_help') });
       o.push({ k: 'resume', label: tr('o_resume'), sub: tr('o_resume_sub'), val: Store.get('resume') ? tr('on') : tr('off'), help: tr('o_resume_sub') });
-      o.push({ k: 'tshift', label: tr('o_tshift'), val: (Store.get('tshift') > 0 ? '+' : '') + Store.get('tshift') + ' ' + tr('hr'), help: '' });
-      o.push({ k: 'clockInPlayer', label: tr('o_clock'), sub: tr('o_clock_sub'), val: Store.get('clockInPlayer') ? tr('on') : tr('off'), help: tr('o_clock_help') });
-      o.push({ k: 'elemSize', label: tr('o_elem'), sub: tr('o_elem_sub'), val: tr(Store.get('elemSize') === 'large' ? 'large' : Store.get('elemSize') === 'small' ? 'small' : 'normal'), help: tr('o_elem_help') });
-      o.push({ k: 'fontScale', label: tr('o_font'), val: Math.round(Store.get('fontScale') * 100) + ' %', help: '' });
     } else if (sec === 'view') {
       o.push({ k: 'theme', label: tr('o_theme'), val: tr('t_' + Store.get('theme')), help: tr('h_' + Store.get('theme')) });
       if (Store.get('theme') === 'hub') o.push({ k: 'accent', label: tr('o_accent'), val: tr('ac_' + (Store.get('accent') || 'mint')), help: tr('o_accent_help') });
       o.push({ k: 'bg', label: tr('o_bg'), sub: tr('o_bg_sub'), val: tr('bg_' + (Store.get('bg') || 'theme')), help: tr('o_bg_help') });
       o.push({ k: 'panelAlpha', label: tr('o_pnalpha'), sub: tr('o_pnalpha_sub'), val: Math.round((1 - Store.get('panelAlpha')) * 100) + ' %', help: tr('o_pnalpha_help') });
       o.push({ k: 'blur', label: tr('o_blur'), sub: tr('o_blur_sub'), val: Store.get('blur') ? tr('on') : tr('off'), help: tr('o_blur_help') });
-      o.push({ k: 'defView', label: tr('o_defview'), val: tr('v' + Store.get('defView')), help: '' });
       o.push({ k: 'folderView', label: tr('o_folderview'), val: Store.get('folderView') === 'list' ? tr('v4') : tr('v2'), help: '' });
+      o.push({ k: 'elemSize', label: tr('o_elem'), sub: tr('o_elem_sub'), val: tr(Store.get('elemSize') === 'large' ? 'large' : Store.get('elemSize') === 'small' ? 'small' : 'normal'), help: tr('o_elem_help') });
+      o.push({ k: 'fontScale', label: tr('o_font'), val: Math.round(Store.get('fontScale') * 100) + ' %', help: '' });
       o.push({ k: 'ovAlpha', label: tr('o_ovalpha'), sub: tr('o_ovalpha_sub'), val: Math.round((1 - Store.get('ovAlpha')) * 100) + ' %', help: tr('o_ovalpha_help') });
     } else if (sec === 'epg') {
       var ei = epgStatusLines();
@@ -2935,36 +2991,37 @@
       o.push({ k: 'epgInterval', label: tr('o_epgint'), sub: tr('o_epgint_sub'), val: hoursTxt(Store.get('epgInterval')), help: tr('o_epgint_help') });
       o.push({ k: 'backDays', label: tr('o_backdays'), val: Store.get('backDays') + ' ' + tr('days'), help: '' });
       o.push({ k: 'fwdDays', label: tr('o_fwddays'), val: Store.get('fwdDays') + ' ' + tr('days'), help: '' });
+      o.push({ k: 'tshift', label: tr('o_tshift'), val: (Store.get('tshift') > 0 ? '+' : '') + Store.get('tshift') + ' ' + tr('hr'), help: '' });
     } else if (sec === 'player') {
-      // 1.3.9: first in the section — which channel list the «Каналы» button opens: mini channels or the full list
-      o.push({ k: 'chanBtn', label: tr('o_chbtn'), sub: tr('o_chbtn_sub'), val: tr(Store.get('chanBtn') === 'mini' ? 'chb_mini' : 'chb_list'), help: tr('o_chbtn_help') });
+      o.push({ k: 'keys', label: tr('o_keys'), sub: tr('o_keys_sub'), val: '', help: tr('o_keys_help') });   // 1.5.2: opens the 'keys' page
       o.push({ k: 'resumePos', label: tr('o_resumepos'), sub: tr('o_resumepos_sub'), val: Store.get('resumePos') ? tr('on') : tr('off'), help: tr('o_resumepos_help') });
       o.push({ k: 'audioMem', label: tr('o_audiomem'), val: Store.get('audioMem') ? tr('on') : tr('off'), help: '' });
-      o.push({ k: 'audioLang', label: tr('o_audiolang'), val: Store.get('audioLang') || '—', help: '' });
+      o.push({ k: 'audioLang', label: tr('o_audiolang'), sub: tr('o_audiolang_sub'), val: audioLangName(Store.get('audioLang')), help: tr('o_audiolang_help') });
       o.push({ k: 'backAction', label: tr('o_back'), sub: tr('o_back_sub'), val: tr(Store.get('backAction') === 'bg' ? 'ba_bg' : 'ba_stop'), help: tr('o_back_help') });
       if (Store.get('backAction') === 'bg') o.push({ k: 'bgDim', label: tr('o_bgdim'), sub: tr('o_bgdim_sub'), val: Math.round(Store.get('bgDim') * 100) + ' %', help: tr('o_bgdim_help') });
-      o.push({ k: 'okAction', label: tr('o_ok'), sub: tr('o_up_sub'), val: tr('ok_' + (Store.get('okAction') || 'list')), help: tr('o_ok_help') });
-      o.push({ k: 'seekUpGuide', label: tr('o_sug'), sub: tr('o_sug_sub'), val: Store.get('seekUpGuide') !== false ? tr('on') : tr('off'), help: tr('o_sug_help') });
-      o.push({ k: 'upAction', label: tr('o_up'), sub: tr('o_up_sub'), val: tr('ua_' + (Store.get('upAction') || 'mini')), help: tr('o_up_help') });
       if (Store.get('backAction') === 'bg') o.push({ k: 'bgIdle', label: tr('o_bgidle'), sub: tr('o_minihide_sub'), val: Store.get('bgIdle') ? Store.get('bgIdle') + ' ' + tr('sec') : tr('never'), help: tr('o_bgidle_help') });
-      o.push({ k: 'chlHide', label: tr('o_chlhide'), sub: tr('o_minihide_sub'), val: chlHideSec() ? chlHideSec() + ' ' + tr('sec') : tr('never'), help: tr('o_chlhide_help') });
-      o.push({ k: 'osdHide', label: tr('o_osdhide'), sub: tr('o_minihide_sub'), val: Store.get('osdHide') ? Store.get('osdHide') + ' ' + tr('sec') : tr('never'), help: tr('o_osdhide_help') });
+      // 1.5.1: one timer for the four panels over the video (chlHide, osdHide, guideHide, miniHide)
+      o.push({ k: 'hideAll', label: tr('o_hideall'), sub: tr('o_minihide_sub'), val: hideAllSec() == null ? tr('hide_mixed') : hideAllSec() ? hideAllSec() + ' ' + tr('sec') : tr('never'), help: tr('o_hideall_help', hideTxt('chlHide'), hideTxt('osdHide'), hideTxt('guideHide'), hideTxt('miniHide')) });
       o.push({ k: 'miniCount', label: tr('o_minicount'), sub: tr('o_minicount_sub'), val: String(miniCount()), help: tr('o_minicount_help') });
-      ['red', 'green', 'yellow', 'blue'].forEach(function (col) {
-        o.push({ k: CK_KEYS[col], label: tr('o_ck_' + col), sub: tr('o_ck_sub'), val: tr('cka_' + ckAct(col)), help: tr('o_ck_help') });
-      });
-      o.push({ k: 'guideHide', label: tr('o_guidehide'), sub: tr('o_minihide_sub'), val: Store.get('guideHide') ? Store.get('guideHide') + ' ' + tr('sec') : tr('never'), help: tr('o_guidehide_help') });
-      o.push({ k: 'miniHide', label: tr('o_minihide'), sub: tr('o_minihide_sub'), val: Store.get('miniHide') ? Store.get('miniHide') + ' ' + tr('sec') : tr('never'), help: tr('o_minihide_help') });
+      o.push({ k: 'clockInPlayer', label: tr('o_clock'), sub: tr('o_clock_sub'), val: Store.get('clockInPlayer') ? tr('on') : tr('off'), help: tr('o_clock_help') });
       o.push({ k: 'showQuality', label: tr('o_qb'), sub: tr('o_qb_sub'), val: Store.get('showQuality') !== false ? tr('on') : tr('off'), help: tr('o_qb_help') });
       o.push({ k: 'slowWarn', label: tr('o_slow'), sub: tr('o_slow_sub'), val: Store.get('slowWarn') !== false ? tr('on') : tr('off'), help: tr('o_slow_help') });
       o.push({ k: 'reconnect', label: tr('o_rc'), sub: tr('o_rc_sub'), val: Store.get('reconnect') ? tr('on') : tr('off'), help: tr('o_rc_help') });
+    } else if (sec === 'keys') {   // Плеер → «Кнопки пульта»
+      o.push({ k: 'okAction', label: tr('o_ok'), sub: tr('o_up_sub'), val: tr('ok_' + (Store.get('okAction') || 'list')), help: tr('o_ok_help') });
+      o.push({ k: 'upAction', label: tr('o_up'), sub: tr('o_up_sub'), val: tr('ua_' + (Store.get('upAction') || 'mini')), help: tr('o_up_help') });
+      o.push({ k: 'seekUpGuide', label: tr('o_sug'), sub: tr('o_sug_sub'), val: Store.get('seekUpGuide') !== false ? tr('on') : tr('off'), help: tr('o_sug_help') });
+      o.push({ k: 'chanBtn', label: tr('o_chbtn'), sub: tr('o_chbtn_sub'), val: tr(Store.get('chanBtn') === 'mini' ? 'chb_mini' : 'chb_list'), help: tr('o_chbtn_help') });
+      ['red', 'green', 'yellow', 'blue'].forEach(function (col) {
+        o.push({ k: CK_KEYS[col], label: tr('o_ck_' + col), sub: tr('o_ck_sub'), val: tr('cka_' + ckAct(col)), help: tr('o_ck_help') });
+      });
     } else if (sec === 'playlist') {
       o.push({ k: 'plAdd', label: tr('pl_add'), sub: tr('pl_add_sub'), val: '', help: tr('pl_add_help') });
       o.push({ k: 'plList', label: tr('pl_my'), sub: tr('pl_my_sub', S.playlists.length), val: '', help: tr('pl_my_help') });
       o.push({ k: 'refresh', label: tr('refresh'), val: '', help: '' });
       o.push({ k: 'chSort', label: tr('o_chsort'), sub: tr('o_chsort_sub'), val: tr('chs_' + chSortMode()), help: tr('o_chsort_help') });
-      o.push({ k: 'catSort', label: tr('o_catsort'), sub: tr('o_catsort_sub'), val: tr('cs_' + catSortMode()), help: tr('o_catsort_help') });
-      o.push({ k: 'catEdit', label: tr('o_catedit'), sub: tr('o_catedit_sub'), val: '', help: tr('ce_hint') });
+      // 1.5.1: one row for the category order: ◀ ▶ = ready-made orders, OK = the editor (own order, hiding)
+      o.push({ k: 'catSort', label: tr('o_cats'), sub: tr('o_cats_sub'), val: tr('cs_' + catSortMode()), help: tr('o_cats_help') });
       o.push({ k: 'hiddenCh', label: tr('o_hidden') + ' (' + Object.keys(Store.get('hidden') || {}).length + ')', sub: tr('o_hidden_sub'), val: '', help: tr('o_hidden_help') });
       o.push({ k: 'hiddenCats', label: tr('o_hidcats') + ' (' + Object.keys(Store.get('hiddenCats') || {}).length + ')', sub: tr('o_hidden_sub'), val: '', help: tr('o_hidcats_help') });
       o.push({ k: 'numbering', label: tr('o_num'), sub: tr('o_num_sub'), val: tr('num_' + (Store.get('numbering') || 'group')), help: tr('o_num_help') });
@@ -2975,15 +3032,16 @@
     } else if (sec === 'about') {
       o.push({ k: 'ver', label: tr('ver'), val: g.APP_VERSION || '', info: true, help: '' });
       o.push({ k: 'dev', label: tr('developer'), val: 'Shax', info: true, help: '' });
-      o.push({ k: 'reset', label: tr('confirmReset'), val: '', help: '' });
+      o.push({ k: 'reset', label: tr('o_reset'), sub: tr('o_reset_sub'), val: '', help: tr('o_reset_help') });
     }
     return o;
   }
   function renderSettingsOpts() {
-    var sec = SECTIONS[S.settingsSec];
+    if (S.settingsZone === 'menu') S.settingsSub = null;
+    var sec = S.settingsSub || SECTIONS[S.settingsSec];
     var opts = document.getElementById('setOpts'); if (!opts) return;
     opts.innerHTML = '';
-    opts.appendChild(UI.el('div', 'sec-title', UI.esc(secTitle(sec))));
+    opts.appendChild(UI.el('div', 'sec-title', UI.esc((S.settingsSub ? secTitle(SECTIONS[S.settingsSec]) + ' › ' : '') + secTitle(sec))));
     var list = optionList(sec); S._opts = list;
     if (S.settingsOpt >= list.length) S.settingsOpt = Math.max(0, list.length - 1);
     list.forEach(function (op, i) {
@@ -3014,6 +3072,9 @@
     var cur = list[S.settingsOpt];
     help.innerHTML = cur ? '<h3>' + UI.esc(cur.label) + '</h3><p>' + UI.esc(cur.help || cur.sub || '') + '</p>' : '';
   }
+  // 1.5.2: a page inside a section («Плеер» → «Кнопки пульта»); Back / ◀ on its first row return to the row it came from
+  function openSetSub(sub) { S.settingsSub = sub; S.settingsSubFrom = S.settingsOpt; S.settingsOpt = 0; renderSettingsOpts(); }
+  function closeSetSub() { S.settingsSub = null; S.settingsOpt = S.settingsSubFrom || 0; renderSettingsOpts(); }
   function settingsKey(k) {
     if (S.settingsZone === 'menu') {
       if (k === 'up') { S.settingsSec = Math.max(0, S.settingsSec - 1); S.settingsOpt = 0; showSettings(); }
@@ -3024,6 +3085,7 @@
       return;
     }
     var list = S._opts || [];
+    if (S.settingsSub && (k === 'back' || (k === 'left' && S.settingsOpt === 0))) { closeSetSub(); return; }
     if (k === 'up') { S.settingsOpt = Math.max(0, S.settingsOpt - 1); renderSettingsOpts(); }
     else if (k === 'down') { S.settingsOpt = Math.min(list.length - 1, S.settingsOpt + 1); renderSettingsOpts(); }
     else if (k === 'left') { if (S.settingsOpt === 0 || !list.length) { S.settingsZone = 'menu'; showSettings(); } else changeOption(list[S.settingsOpt], -1); }
@@ -3032,8 +3094,9 @@
     else if (k === 'back') { S.settingsZone = 'menu'; showSettings(); }
   }
   function changeOption(op, dir) {
-    if (!op || op.info || op.k === 'epgReload' || op.k === 'srcAdd' || /^(plAdd|plList|catEdit|refresh)$/.test(op.k)) return;
+    if (!op || op.info || op.k === 'epgReload' || op.k === 'srcAdd' || /^(plAdd|plList|refresh)$/.test(op.k)) return;
     var k = op.k;
+    if (k === 'keys') { if (dir > 0) openSetSub('keys'); return; }
     if (op.srcIdx != null) { var src = Store.get('epgSources'); src[op.srcIdx].on = !src[op.srcIdx].on; Store.save(); }
     else if (k === 'lang') { var ls = g.I18N.langs; var i = (ls.indexOf(Store.get('lang')) + dir + ls.length) % ls.length; Store.set('lang', ls[i]); g.I18N.setLang(ls[i]); }
     else if (k === 'resume' || k === 'clockInPlayer' || k === 'resumePos' || k === 'audioMem' || k === 'pinRemember' || k === 'reconnect' || k === 'showQuality' || k === 'slowWarn' || k === 'homeLive') { Store.set(k, !Store.get(k)); if (k === 'showQuality') updateQBadge(); if (k === 'slowWarn' && !Store.get(k)) hideSlowWarn(); if (k === 'pinRemember') S.pinOk = false; }
@@ -3045,13 +3108,11 @@
     else if (k === 'okAction') { Store.set('okAction', cycle(['list', 'mini', 'osd'], Store.get('okAction') || 'list', dir)); }
     else if (k === 'upAction') { Store.set('upAction', cycle(['mini', 'osd', 'guide', 'prev', 'none'], Store.get('upAction') || 'mini', dir)); }
     else if (k === 'bgIdle') { Store.set('bgIdle', cycle(SEC_5_20, Store.get('bgIdle'), dir)); }
-    else if (k === 'chlHide') { Store.set('chlHide', cycle(SEC_5_20, chlHideSec(), dir)); }
-    else if (k === 'osdHide') { Store.set('osdHide', cycle(SEC_STEPS, Store.get('osdHide'), dir)); }
+    else if (k === 'hideAll') { var hs = hideAllSec(), nh = cycle(SEC_HIDE, hs == null ? chlHideSec() : hs, hs == null ? 0 : dir); HIDE_KEYS.forEach(function (x) { Store.set(x, nh); }); }
+    else if (k === 'audioLang') { Store.set('audioLang', cycle(AUDIO_LANGS, Store.get('audioLang') || '', dir)); }
     else if (k === 'miniCount') { Store.set('miniCount', cycle([3, 4, 5, 6, 7, 8, 9, 10], miniCount(), dir)); }
     else if (/^ck(Red|Green|Yellow|Blue)$/.test(k)) { Store.set(k, cycle(CK_ACTIONS, Store.get(k), dir)); }
     else if (k === 'okHold') { var hv = Math.round((okHoldSec() + 0.5 * dir) * 2) / 2; Store.set('okHold', Math.max(0.5, Math.min(5, hv))); }
-    else if (k === 'guideHide') { Store.set('guideHide', cycle(SEC_5_20, Store.get('guideHide'), dir)); }
-    else if (k === 'miniHide') { Store.set('miniHide', cycle(SEC_STEPS, Store.get('miniHide'), dir)); }
     else if (k === 'epgInterval') { Store.set('epgInterval', cycle([6, 12, 24, 48], Store.get('epgInterval') || 12, dir)); }
     else if (k === 'chSort') { Store.set('chSort', cycle(CH_SORTS, chSortMode(), dir)); if (S.channelsAll.length) filterChannels(); }
     else if (k === 'catSort') { Store.set('catSort', cycle(CAT_SORTS, catSortMode(), dir)); if (S.channelsAll.length) { var gid = currentGroup().id; buildGroups(); var gi = groupIndexById(gid); S.groupIndex = gi < 0 ? 0 : gi; } }
@@ -3065,7 +3126,6 @@
     else if (k === 'epgBusyShow') { Store.set('epgBusyShow', !Store.get('epgBusyShow')); epgBusyBadge(); }
     else if (k === 'blur') { Store.set('blur', !Store.get('blur')); applyTheme(); }
     else if (k === 'accent') { Store.set('accent', cycle(ACCENTS, Store.get('accent') || 'mint', dir)); applyTheme(); }
-    else if (k === 'defView') { var v = Store.get('defView') + dir; if (v < 1) v = 4; if (v > 4) v = 1; Store.set('defView', v); }
     else if (k === 'ovAlpha') { var ai = clampIdx(nearestIdx(OV_ALPHAS, Store.get('ovAlpha')) - dir, OV_ALPHAS.length); Store.set('ovAlpha', OV_ALPHAS[ai]); applyTheme(); }
     else if (k === 'folderView') { Store.set('folderView', Store.get('folderView') === 'list' ? 'tiles' : 'list'); }
     else if (k === 'backDays') { Store.set('backDays', Math.max(0, Math.min(7, Store.get('backDays') + dir))); }
@@ -3083,7 +3143,12 @@
   }
   // 1.1.3: auto-hide times step by one second, 1–30 s, then «не скрывать»
   var SEC_5_20 = (function () { var a = []; for (var i = 5; i <= 20; i++) a.push(i); a.push(0); return a; })();
-  var SEC_STEPS = (function () { var a = []; for (var i = 1; i <= 30; i++) a.push(i); a.push(0); return a; })();
+  // 1.5.1: one setting for the channel list, the player panel, the guide and the mini list over the video.
+  // Installs with different times keep them («Разное») until the setting is changed; then all four follow it.
+  var SEC_HIDE = (function () { var a = []; for (var i = 3; i <= 30; i++) a.push(i); a.push(0); return a; })();
+  var HIDE_KEYS = ['chlHide', 'osdHide', 'guideHide', 'miniHide'];
+  function hideAllSec() { var v = Store.get(HIDE_KEYS[0]); return HIDE_KEYS.every(function (x) { return Store.get(x) === v; }) ? v : null; }
+  function hideTxt(key) { var v = Store.get(key); return v ? v + ' ' + tr('sec') : tr('never').toLowerCase(); }
   function cycle(arr, v, dir) { var i = arr.indexOf(v); if (i < 0) i = 0; else i = (i + dir + arr.length) % arr.length; return arr[i]; }
   function hoursTxt(h) { return h === 48 ? tr('every_2d') : h === 24 ? tr('once_day') : tr('every_h', h); }
   function roundScale(v) { var fs = [0.85, 1, 1.15, 1.3]; var best = 1, bd = 9; fs.forEach(function (x) { if (Math.abs(x - v) < bd) { bd = Math.abs(x - v); best = x; } }); return best; }
@@ -3100,7 +3165,7 @@
     else if (op.k === 'pin') { if (Store.get('pin')) promptPin(function () { setPinFlow(); }); else setPinFlow(); }
     else if (op.k === 'pinOff') { promptPin(function () { Store.set('pin', ''); toast(tr('pin_removed')); renderSettingsOpts(); }); }
     else if (op.k === 'hiddenCh') openHiddenList(false);
-    else if (op.k === 'catEdit') openCatEdit();
+    else if (op.k === 'catSort') openCatEdit();
     else if (op.k === 'plAdd') openAddPlaylist();
     else if (op.k === 'plList') { S.plZone = 'list'; showPlaylists(); }
     else if (op.k === 'hiddenCats') openHiddenList(true);
@@ -3112,7 +3177,7 @@
     confirmDlg(tr('src_del_q', s0.id || s0.url), function () {
       src.splice(i, 1); Store.save();
       S.settingsOpt = Math.max(0, S.settingsOpt - 1); renderSettingsOpts(); toast(tr('src_deleted'));
-    }, false);
+    });
   }
   var URL_KB = [['http://', 'https://', 'www.', '.xml', '.gz', '.com', '.ru'],
     'abcdefghijklm'.split(''), 'nopqrstuvwxyz'.split(''), '1234567890'.split(''), ':/.-_?=&%~+#@'.split(''),
@@ -3184,24 +3249,25 @@
     else if (k === 'green' || k === 'play') { saveUrlInput(); return; }
     renderUrlInput();
   }
-  function confirmReset() { confirmDlg(tr('confirmReset'), doReset, true); }
+  // 1.5.2: only the settings go back; favourites, playlists, own lists and the PIN stay. «Нет» is preselected
+  function confirmReset() { confirmDlg(tr('confirmReset'), doReset); }
   // yes/no dialog; onYes runs on «Да», «Нет» / Back just close it
-  function confirmDlg(text, onYes, yesFirst) {
+  function confirmDlg(text, onYes) {
     S.overlay = 'confirm2'; S.confirmFn = onYes;
     var dlg = UI.el('div', 'dialog'); var box = UI.el('div', 'box');
     box.appendChild(UI.el('h3', null, UI.esc(text)));
     var row = UI.el('div', 'dlg-row');
-    row.appendChild(UI.el('div', 'dlg-btn' + (yesFirst ? '' : ' focus'), UI.esc(tr('no'))));
-    row.appendChild(UI.el('div', 'dlg-btn' + (yesFirst ? ' focus' : ''), UI.esc(tr('yes'))));
+    row.appendChild(UI.el('div', 'dlg-btn focus', UI.esc(tr('no'))));
+    row.appendChild(UI.el('div', 'dlg-btn', UI.esc(tr('yes'))));
     box.appendChild(row); dlg.appendChild(box); $app.appendChild(dlg);
-    S.confirmYes = !!yesFirst;
+    S.confirmYes = false;
   }
   function confirm2Key(k) {
     if (k === 'left' || k === 'right') { S.confirmYes = !S.confirmYes; var btns = document.querySelectorAll('.dlg-btn'); btns[0].classList.toggle('focus', !S.confirmYes); btns[1].classList.toggle('focus', S.confirmYes); }
     else if (k === 'ok') { var d = document.querySelector('.dialog'); if (d) d.remove(); S.overlay = null; var fn = S.confirmFn; S.confirmFn = null; if (S.confirmYes && fn) fn(); }
     else if (k === 'back') { var d2 = document.querySelector('.dialog'); if (d2) d2.remove(); S.overlay = null; }
   }
-  function doReset() { try { localStorage.removeItem('bestiptv.v1'); } catch (e) {} location.reload(); }
+  function doReset() { Store.resetSettings(); location.reload(); }
   function backFromSettings() { S.settingsZone = 'menu'; if (isHub() && S.channelsAll.length) showHome(); else if (S.channelsAll.length) showFolders(); else showPlaylists(); }
 
   // ============================================================== scroll helpers
@@ -3604,7 +3670,7 @@
           if (click && op) {
             var arr = target.closest('.arr');
             if (arr) changeOption(op, arr.textContent.indexOf('◀') >= 0 ? -1 : 1);
-            else if (op.val === '' ) activateOption(op);
+            else if (op.val === '' || op.k === 'catSort') activateOption(op);
             else if (!op.info) changeOption(op, 1);
           }
         }
@@ -3723,6 +3789,6 @@
       EPG.loadExternal(S.channelsAll);
     }
   }
-  g.APP_VERSION = '1.5.0';
+  g.APP_VERSION = '1.5.3';
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
 })(window);

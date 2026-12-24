@@ -63,6 +63,7 @@ var META = CACHE ? path.join(CACHE, 'ext_meta.json') : null;
 var PROGS = CACHE ? path.join(CACHE, 'ext_progs.txt') : null;
 var SNAPSHOT = PROGS;
 try { if (CACHE) fs.unlinkSync(path.join(CACHE, 'ext_snapshot.json')); } catch (e) { /* none: the old one-file guide */ }
+try { if (CACHE) fs.unlinkSync(path.join(CACHE, 'diag.log')); } catch (e) { /* none: the guide diagnostics of 1.4.7–1.5.2 */ }
 
 function publicStatus() {
   return {
@@ -640,21 +641,8 @@ function doSearch(msg) {
   msg.respond({ returnValue: true, hits: hits });
 }
 
-// 1.4.7: diagnostics — the app sends lines, they go to cache/diag.log (cut to the last ~1 MB)
-service.register('diag', function (msg) {
-  var lines = (msg.payload && msg.payload.lines) || [];
-  if (!CACHE || !lines.length) return msg.respond({ returnValue: true });
-  var f = path.join(CACHE, 'diag.log');
-  try {
-    var st = null; try { st = fs.statSync(f); } catch (e) { /* none */ }
-    if (st && st.size > 2 * 1024 * 1024) { var keep = fs.readFileSync(f, 'utf8'); fs.writeFileSync(f, keep.slice(-1024 * 1024)); }
-    fs.appendFileSync(f, lines.map(function (l) { return String(l).slice(0, 600); }).join('\n') + '\n');
-  } catch (e) { /* ignore */ }
-  msg.respond({ returnValue: true });
-});
-
 service.register('version', function (msg) {
-  msg.respond({ returnValue: true, version: '1.5.0', node: process.version, cache: CACHE || '' });
+  msg.respond({ returnValue: true, version: '1.5.3', node: process.version, cache: CACHE || '' });
 });
 
 service.register('clear', function (msg) {

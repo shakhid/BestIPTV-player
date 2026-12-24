@@ -1,6 +1,6 @@
 # Best IPTV
 
-Een speler voor M3U IPTV-afspeellijsten voor Windows. Versie 1.2.0.
+Een speler voor M3U IPTV-afspeellijsten voor Windows. Versie 1.2.1.
 Hij opent een afspeellijst uit een bestand of via een directe link, toont de XMLTV-gids (uit de
 afspeellijst of uit externe bronnen) en archief en spoelen voor zenders met catchup.
 

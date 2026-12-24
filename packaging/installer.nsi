@@ -5,7 +5,7 @@ Target amd64-unicode
 
 !define APPNAME "Best IPTV"
 !define EXENAME "BestIPTV.exe"
-!define VERSION "1.2.0"
+!define VERSION "1.2.1"
 !define PUBLISHER "Best IPTV"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\BestIPTV"
 !ifndef ICON
@@ -36,7 +36,7 @@ SetCompressor /SOLID lzma
 SetCompressorDictSize 64
 BrandingText "${APPNAME} ${VERSION}"
 
-VIProductVersion "1.2.0.0"
+VIProductVersion "1.2.1.0"
 VIAddVersionKey "ProductName" "${APPNAME}"
 VIAddVersionKey "FileDescription" "${APPNAME} Setup"
 VIAddVersionKey "FileVersion" "${VERSION}"
@@ -192,7 +192,7 @@ Section "$(SEC_DESKTOP)" SecDesktop
   CreateShortcut "$DESKTOP\${APPNAME}.lnk" "$INSTDIR\${EXENAME}" "" "$INSTDIR\${EXENAME}" 0
 SectionEnd
 
-Section "$(SEC_EPG)" SecEpg
+Section /o "$(SEC_EPG)" SecEpg
   ; программа при запуске добавит эти ссылки в «Сторонний EPG» (один раз на установку)
   FileOpen $0 "$INSTDIR\default_epg.txt" w
   FileWrite $0 "# Best IPTV: EPG sources added by the installer$\r$\n"

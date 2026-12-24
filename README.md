@@ -33,6 +33,7 @@ Windows 10 1903+ / 11 · 64-bit · LG webOS TV (rooted, Homebrew Channel) · [Al
 
 1. Press the green **Download** button above (or open **[Releases → latest](https://github.com/shakhid/BestIPTV-player/releases/latest)**).
 2. **Windows:** download **`BestIPTV-Setup-<version>.exe`** and run it. Optional in the installer: *Built-in VLC (≈40 MB)* for 4K channels and *Recommended third-party EPG*.
+   **The EPG box is unticked by default.** If your playlist has no TV guide of its own (no `url-tvg`), tick it during setup or add a source later in **Settings → Third-party EPG** (ready-made links are in the [TV guide](#tv-guide-epg) section below).
 3. **LG webOS TV:** download **`BestIPTV-webOS-<version>.ipk`** from the same release (see [LG webOS TV](#lg-webos-tv) below).
 
 The program contains **no playlists and no channels**: you add your own.
@@ -85,6 +86,8 @@ A separate **Best IPTV for LG webOS** app with the same idea, made for the remot
 - TV guide: third-party XMLTV sources plus the playlist's `url-tvg`, «EPG» badge, search through the guide, archive, «From the start».
 - Five channel views, home screen with recent channels, favourites and «On air now», themes Modern / Classic / Glass / Cinema / Midnight, accent colours, background pictures, transparency.
 - Sorting of channels (9 modes, your own order) and categories (6 modes, your own order, hidden categories), hidden channels, PIN lock for channels and categories.
+- One meaning per colour key (red = guide, green = favourite; yellow / blue depend on the screen); OK, ▲, «Channels» and the colour keys can be changed in Settings → Player → Remote keys. CH+ / CH− in the programme guide go to the next channel on the same day.
+- «Reset settings» keeps playlists, favourites, your order, EPG sources and the PIN.
 - Player: pause, rewind through the archive, ◀ ▶ previous / next channel, audio track per channel, 4K / FHD / HD / SD badge, «stream is slow» warning, auto-reconnect, mini channel list over the video.
 - Languages: Russian, English, Dutch.
 
@@ -155,7 +158,7 @@ Full documentation: [English](bestiptv/assets/readme/README.en.md) · [Русс�
 ### Build & release (GitHub Actions)
 
 - **CI** (`.github/workflows/ci.yml`) runs the tests on every push.
-- **Release** (`.github/workflows/release.yml`): a tag such as `v1.2.0` builds the Windows installer (PyInstaller + NSIS) and the webOS package and publishes a GitHub Release with `BestIPTV-Setup-<version>.exe`, `BestIPTV-webOS-<version>.ipk` and the source archive. The tag must match the version in `bestiptv/__init__.py`.
+- **Release** (`.github/workflows/release.yml`): a tag such as `v1.2.1` builds the Windows installer (PyInstaller + NSIS) and the webOS package and publishes a GitHub Release with `BestIPTV-Setup-<version>.exe`, `BestIPTV-webOS-<version>.ipk` and the source archive. The tag must match the version in `bestiptv/__init__.py`.
 
 ---
 
@@ -190,6 +193,7 @@ Windows 10 1903+ / 11 · 64-бит · телевизоры LG webOS (с root, Ho
 
 1. Нажмите зелёную кнопку **«Скачать»** выше (или откройте **[Releases → latest](https://github.com/shakhid/BestIPTV-player/releases/latest)**).
 2. **Windows:** скачайте **`BestIPTV-Setup-<версия>.exe`** и запустите. В установщике по желанию: *встроенный VLC (≈40 МБ)* для 4K-каналов и *рекомендуемый сторонний EPG*.
+   **Галочка EPG по умолчанию снята.** Если в вашем плейлисте нет своей программы передач (нет `url-tvg`), поставьте её при установке или добавьте источник потом в **Настройки → Сторонний EPG** (готовые ссылки — в разделе [Программа передач](#программа-передач-epg) ниже).
 3. **Телевизор LG webOS:** скачайте **`BestIPTV-webOS-<версия>.ipk`** из того же выпуска (см. [LG webOS](#lg-webos) ниже).
 
 В программе **нет плейлистов и каналов**: вы добавляете свои.
@@ -244,6 +248,8 @@ Windows 10 1903+ / 11 · 64-бит · телевизоры LG webOS (с root, Ho
 - Программа передач: сторонние источники XMLTV и `url-tvg` из плейлиста, метка «EPG», поиск по программе, архив, «Сначала».
 - Пять видов списка каналов, главный экран с недавними каналами, избранным и «Сейчас в эфире», темы Современная / Классика / Стекло / Кино / Полночь, цвета акцента, фоновые картинки, прозрачность.
 - Сортировка каналов (9 вариантов, свой порядок) и категорий (6 вариантов, свой порядок, скрытые категории), скрытые каналы, PIN-код на каналы и категории.
+- У каждой цветной кнопки одно значение (красная — программа, зелёная — избранное; жёлтая и синяя — по экрану); OK, ▲, «Каналы» и цветные кнопки меняются в Настройки → Плеер → Кнопки пульта. CH+ / CH− в программе передач — соседний канал в тот же день.
+- «Сбросить настройки» оставляет плейлисты, избранное, свой порядок, источники EPG и PIN-код.
 - Плеер: пауза, перемотка по архиву, ◀ ▶ предыдущий / следующий канал, аудиодорожка для каждого канала, значок 4K / FHD / HD / SD, предупреждение «Поток тормозит», автопереподключение, мини-список каналов поверх видео.
 - Языки: русский, английский, нидерландский.
 
@@ -312,4 +318,4 @@ python -m bestiptv
 ### Сборка и выпуск (GitHub Actions)
 
 - **CI** (`.github/workflows/ci.yml`) запускает тесты при каждой отправке.
-- **Release** (`.github/workflows/release.yml`): тег вида `v1.2.0` собирает установщик Windows (PyInstaller + NSIS) и пакет webOS и публикует выпуск GitHub с `BestIPTV-Setup-<версия>.exe`, `BestIPTV-webOS-<версия>.ipk` и архивом исходников. Тег должен совпадать с версией в `bestiptv/__init__.py`.
+- **Release** (`.github/workflows/release.yml`): тег вида `v1.2.1` собирает установщик Windows (PyInstaller + NSIS) и пакет webOS и публикует выпуск GitHub с `BestIPTV-Setup-<версия>.exe`, `BestIPTV-webOS-<версия>.ipk` и архивом исходников. Тег должен совпадать с версией в `bestiptv/__init__.py`.

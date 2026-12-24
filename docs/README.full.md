@@ -2,7 +2,7 @@
 
 *English first — the Russian version (Русская версия) follows below. In the program, this description is shown in the interface language (7 languages: `bestiptv/assets/readme`).*
 
-An M3U IPTV playlist player for Windows. Version 1.2.0.
+An M3U IPTV playlist player for Windows. Version 1.2.1.
 It opens a playlist from a file or a direct link, shows the XMLTV programme guide (from the playlist
 or from third-party sources), and archive and seeking for channels with catchup.
 
@@ -543,7 +543,7 @@ need ffmpeg).
 
 # Best IPTV — русская версия
 
-Плеер IPTV-плейлистов M3U для Windows. Версия 1.2.0.
+Плеер IPTV-плейлистов M3U для Windows. Версия 1.2.1.
 Открывает плейлист из файла или по прямой ссылке, показывает программу передач XMLTV (из плейлиста
 или из сторонних источников), архив и перемотку для каналов с catchup.
 

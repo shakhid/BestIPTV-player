@@ -452,7 +452,7 @@
     mvc_start: 'OK — отметить каналы, ◀ ▶ — вверх / вниз, красная — в начало, зелёная — в конец, жёлтая — готово',
     kh_mark: 'отметить', kh_updown: 'вверх / вниз', kh_top: 'в начало', kh_bottom: 'в конец', kh_done: 'готово',
     cs_playlist: 'Как в плейлисте', cs_az: 'По названию А→Я', cs_za: 'По названию Я→А', cs_custom: 'Ручная (свой порядок)', cs_count: 'По числу каналов', cs_recent: 'Недавно открытые',
-    o_catsort_help: '«Ручная» — свой порядок: Настройки → Плейлист → «Категории: порядок и скрытие» (или жёлтая кнопка на категории). Любую категорию, и «Избранное», и «Все», можно поставить на любое место.',
+    o_catsort_help: '«Ручная» — свой порядок: Настройки → Плейлист → «Категории» (или жёлтая кнопка на категории). Любую категорию, и «Избранное», и «Все», можно поставить на любое место.',
     o_catedit: 'Категории: порядок и скрытие', o_catedit_sub: 'любая категория на любое место',
     ce_hint: 'OK — отметить (можно несколько), ◀ ▶ — вверх / вниз, красная — в начало, зелёная — в конец, синяя — скрыть / показать, жёлтая или Назад — сохранить.',
     ce_hidden: 'скрыта', ce_nohide: '«Избранное» и «Все» не скрываются', ce_nopl: 'Сначала откройте плейлист',
@@ -522,6 +522,73 @@
     ce_hidden: 'verborgen', ce_nohide: 'Favorieten en Alle kunnen niet verborgen worden', ce_nopl: 'Open eerst een afspeellijst',
     o_chbtn: 'Zenders in de speler', o_chbtn_sub: 'de knop «Zenders» in het spelerpaneel', chb_list: 'Volledige lijst', chb_mini: 'Minizenders',
     o_chbtn_help: '"Volledige lijst": alle zenders aan de zijkant boven de video, met categorietabbladen. "Minizenders": de kleine strook onderaan (zoals ▼).',
+  });
+
+  // ---- 1.5.1: settings tidied up, one meaning per colour key
+  Object.assign(S.ru, {
+    o_cats: 'Категории', o_cats_sub: '◀ ▶ — порядок, OK — свой порядок и скрытие',
+    o_cats_help: '◀ ▶ — готовый порядок: как на сайте, по названию, по числу каналов, недавние. OK — открыть список: поставить любую категорию на любое место или скрыть её. После перестановки порядок станет «Ручная».',
+    o_hideall: 'Скрывать меню поверх видео', hide_mixed: 'Разное время',
+    o_hideall_help: 'Через сколько секунд без нажатий меню поверх видео скрывается само (3–30 с или не скрывать). Одно время для всех. Сейчас: список каналов — %s, панель плеера — %s, программа передач — %s, мини-список — %s.',
+    o_audiolang_sub: 'если в канале несколько дорожек', al_stream: 'Как в канале',
+    o_audiolang_help: 'Если в канале есть дорожка на этом языке, она включится сама. Дорожка, которую вы выбрали для канала вручную, важнее (если включено «Запоминать аудиодорожку»). Действует со следующего включения канала.',
+    o_ck_sub: 'в списках и программе поверх видео',
+    o_ck_help: 'Что делает эта цветная кнопка пульта, когда поверх видео открыт список каналов, мини-список или программа передач.'
+  });
+  Object.assign(S.en, {
+    o_cats: 'Categories', o_cats_sub: '◀ ▶ order, OK own order and hiding',
+    o_cats_help: '◀ ▶ picks a ready-made order: as on the site, by name, by number of channels, recent. OK opens the list: put any category anywhere or hide it. After moving one the order becomes "Manual".',
+    o_hideall: 'Hide menus over the video', hide_mixed: 'Different times',
+    o_hideall_help: 'After how many seconds without a key press the menus over the video hide themselves (3–30 s or never). One time for all. Now: channel list %s, player panel %s, programme guide %s, mini list %s.',
+    o_audiolang_sub: 'when a channel has several tracks', al_stream: 'As in the channel',
+    o_audiolang_help: 'If the channel has a track in this language, it is switched on by itself. A track you picked for the channel by hand comes first (with "Remember audio track" on). Works from the next time a channel starts.',
+    o_ck_sub: 'in the lists and guide over the video',
+    o_ck_help: 'What this colour key of the remote does while the channel list, the mini list or the programme guide is open over the video.'
+  });
+  Object.assign(S.nl, {
+    o_cats: 'Categorieën', o_cats_sub: '◀ ▶ volgorde, OK eigen volgorde en verbergen',
+    o_cats_help: '◀ ▶ kiest een vaste volgorde: zoals op de site, op naam, op aantal zenders, recent. OK opent de lijst: zet elke categorie op elke plek of verberg die. Na verplaatsen wordt de volgorde "Handmatig".',
+    o_hideall: "Menu's boven de video verbergen", hide_mixed: 'Verschillende tijden',
+    o_hideall_help: "Na hoeveel seconden zonder toetsdruk de menu's boven de video zichzelf verbergen (3–30 s of nooit). Eén tijd voor alles. Nu: zenderlijst %s, spelerpaneel %s, programmagids %s, minilijst %s.",
+    o_audiolang_sub: 'als een zender meerdere sporen heeft', al_stream: 'Zoals in de zender',
+    o_audiolang_help: 'Heeft de zender een spoor in deze taal, dan wordt dat vanzelf gekozen. Een spoor dat je zelf voor de zender koos gaat voor (met "Audiospoor onthouden" aan). Werkt vanaf de volgende keer dat een zender start.',
+    o_ck_sub: 'in de lijsten en gids boven de video',
+    o_ck_help: 'Wat deze kleurtoets van de afstandsbediening doet als de zenderlijst, de minilijst of de programmagids boven de video open is.'
+  });
+
+  // ---- 1.5.2: reset keeps the user's data, CH± in the guide, «Кнопки пульта» page
+  Object.assign(S.ru, {
+    confirmReset: 'Сбросить настройки? Избранное и плейлисты останутся.',
+    o_reset: 'Сбросить настройки',
+    o_reset_sub: 'избранное и плейлисты останутся',
+    o_reset_help: 'Вернуть все настройки к начальным. Останутся: плейлисты, свои источники EPG, избранное, скрытые каналы и категории, порядок каналов и категорий, PIN-код и история просмотра.',
+    o_keys: 'Кнопки пульта',
+    o_keys_sub: 'OK, ▲, «Каналы» и цветные кнопки',
+    o_keys_help: 'Что делают кнопки пульта в плеере: OK, стрелка вверх, кнопка «Каналы» на панели и четыре цветные. OK — открыть.',
+    kh_chstep: 'Другой канал',
+    hint_guide: 'CH+ / CH− — другой канал · R — архив, L — сейчас'
+  });
+  Object.assign(S.en, {
+    confirmReset: 'Reset the settings? Favourites and playlists stay.',
+    o_reset: 'Reset settings',
+    o_reset_sub: 'favourites and playlists stay',
+    o_reset_help: 'Puts all settings back to their defaults. These stay: playlists, your own EPG sources, favourites, hidden channels and categories, the order of channels and categories, the PIN and the watch history.',
+    o_keys: 'Remote keys',
+    o_keys_sub: 'OK, ▲, «Channels» and the colour keys',
+    o_keys_help: 'What the keys of the remote do in the player: OK, the up arrow, the «Channels» button in the panel and the four colour keys. OK opens the page.',
+    kh_chstep: 'Other channel',
+    hint_guide: 'CH+ / CH− — other channel · R — archive, L — live'
+  });
+  Object.assign(S.nl, {
+    confirmReset: 'Instellingen terugzetten? Favorieten en afspeellijsten blijven.',
+    o_reset: 'Instellingen terugzetten',
+    o_reset_sub: 'favorieten en afspeellijsten blijven',
+    o_reset_help: 'Zet alle instellingen terug naar het begin. Dit blijft: afspeellijsten, eigen EPG-bronnen, favorieten, verborgen zenders en categorieën, de volgorde van zenders en categorieën, de pincode en de kijkgeschiedenis.',
+    o_keys: 'Toetsen van de afstandsbediening',
+    o_keys_sub: 'OK, ▲, «Zenders» en de kleurtoetsen',
+    o_keys_help: 'Wat de toetsen van de afstandsbediening in de speler doen: OK, pijl omhoog, de knop «Zenders» in het paneel en de vier kleurtoetsen. OK opent de pagina.',
+    kh_chstep: 'Andere zender',
+    hint_guide: 'CH+ / CH− — andere zender · R — archief, L — live'
   });
 
   var cur = 'ru';

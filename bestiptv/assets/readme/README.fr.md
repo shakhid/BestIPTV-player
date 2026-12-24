@@ -1,6 +1,6 @@
 # Best IPTV
 
-Un lecteur de playlists IPTV M3U pour Windows. Version 1.2.0.
+Un lecteur de playlists IPTV M3U pour Windows. Version 1.2.1.
 Il ouvre une playlist depuis un fichier ou un lien direct, affiche le guide des programmes XMLTV (de la
 playlist ou de sources tierces), l’archive et le déplacement dans le temps pour les chaînes avec catchup.
 

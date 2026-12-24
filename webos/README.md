@@ -4,7 +4,7 @@ An IPTV player for LG webOS TVs. It plays your own **M3U playlists** (by link, f
 sent from a phone) and shows a **programme guide from XMLTV sources** (EPG), with archive
 (catch-up) playback where the playlist supports it.
 
-> Version 1.5.0. The app contains no playlists or channels: add your own.
+> Version 1.5.3. The app contains no playlists or channels: add your own.
 
 [Русский](#best-iptv-для-lg-webos-русский)
 
@@ -12,17 +12,17 @@ sent from a phone) and shows a **programme guide from XMLTV sources** (EPG), wit
 
 ## Install
 
-The package is `BestIPTV-webOS-1.5.0.ipk` (app id `com.bestiptv.tv` + background service
+The package is `BestIPTV-webOS-1.5.3.ipk` (app id `com.bestiptv.tv` + background service
 `com.bestiptv.tv.service`). Two ways to install on an LG webOS TV.
 
 ### A. Homebrew Channel (rooted TV)
 
 No LG account and no 50-hour renewal needed:
 
-1. Copy `BestIPTV-webOS-1.5.0.ipk` to a USB stick (or host it on your network).
+1. Copy `BestIPTV-webOS-1.5.3.ipk` to a USB stick (or host it on your network).
 2. On the TV open **Homebrew Channel → Install from USB** (or **Install…**), select the `.ipk`.
    - Or from a computer with [webosbrew tools](https://github.com/webosbrew):
-     `ares-install --device <tv> BestIPTV-webOS-1.5.0.ipk`
+     `ares-install --device <tv> BestIPTV-webOS-1.5.3.ipk`
 3. Launch **Best IPTV** from the TV launcher.
 
 ### B. Developer Mode (no root)
@@ -33,7 +33,7 @@ No LG account and no 50-hour renewal needed:
 2. On a computer install the webOS CLI (`@webos-tools/cli`), then:
    ```
    ares-setup-device        # add your TV (host, port 9922, the passphrase from Dev Mode app)
-   ares-install --device <tv> BestIPTV-webOS-1.5.0.ipk
+   ares-install --device <tv> BestIPTV-webOS-1.5.3.ipk
    ```
 3. Launch **Best IPTV**.
 
@@ -79,17 +79,29 @@ cd .. && ares-package -o <out> dist/app service
 | **OK / Info** | Player: channel list / panel (Settings → Player) |
 | **Hold OK** | Channel menu: favourites, guide, watch from the start, move, PIN lock, hide |
 | **▲ / ▼** | Player: panel / mini list of channels; lists: move selection |
-| **CH+ / CH−** | Player: next / previous channel |
+| **CH+ / CH−** | Player: next / previous channel; programme guide: next / previous channel, same day |
 | **0** | Player: previous channel |
 | **1–9** | Enter a channel number |
 | **◀ ▶** | Player: rewind / forward (archive); guide: switch day; lists: move |
-| **Red** | Programme guide / search |
-| **Green** | Favourites / audio track |
-| **Yellow** | Sorting |
-| **Blue** | Settings |
+| **Red** | Programme guide |
+| **Green** | Favourites (add / remove) |
+| **Yellow** | Lists: sort; lists over the video: search; player: next audio track |
+| **Blue** | Player and lists over the video: previous channel; menus: back to the playing channel, or Settings |
 | **Back** | Go up one screen |
 
-Colour keys in the guide and the mini list over the video can be changed in Settings → Player.
+OK, ▲, «Channels» and the colour keys can be changed in Settings → Player → **Remote keys**.
+
+## What's new in 1.5.3
+
+- **One meaning per colour key** (see the table above); the four buttons of the player panel follow the same order.
+- **Settings tidied up:** category order and its editor are one row, one timer hides all menus over the video, clock
+  moved to Player, sizes to View and theme, the time shift to the EPG section. **Default audio language** works.
+- **Settings → Player → Remote keys:** OK, ▲, «Channels» and the four colour keys on one page.
+- **Reset touches only the settings:** playlists, your EPG sources, favourites, hidden channels, your order, the PIN
+  and the watch history stay; «No» is preselected.
+- **CH+ / CH− in the programme guide** go to the next / previous channel on the same day. An archive programme of a
+  PIN-locked channel started from the guide asks for the PIN.
+- **«Channels» in the left menu** opens the channel list at once, without the folders screen.
 
 ## Features
 
@@ -120,20 +132,20 @@ IPTV-плеер для телевизоров LG на webOS. Воспроизв�
 или с телефона) и показывает **программу передач из источников XMLTV** (EPG), с архивом там, где его
 поддерживает плейлист.
 
-> Версия 1.5.0. В приложении нет плейлистов и каналов — добавьте свои.
+> Версия 1.5.3. В приложении нет плейлистов и каналов — добавьте свои.
 
 ## Установка
 
-Пакет `BestIPTV-webOS-1.5.0.ipk` (приложение `com.bestiptv.tv` + фоновая служба
+Пакет `BestIPTV-webOS-1.5.3.ipk` (приложение `com.bestiptv.tv` + фоновая служба
 `com.bestiptv.tv.service`).
 
 ### A. Homebrew Channel (рутованный телевизор)
 
 Без аккаунта LG и без продления каждые 50 часов:
 
-1. Скопируйте `BestIPTV-webOS-1.5.0.ipk` на флешку (или разместите в сети).
+1. Скопируйте `BestIPTV-webOS-1.5.3.ipk` на флешку (или разместите в сети).
 2. На телевизоре: **Homebrew Channel → Install from USB**, выберите `.ipk`.
-   - Либо с компьютера: `ares-install --device <tv> BestIPTV-webOS-1.5.0.ipk`.
+   - Либо с компьютера: `ares-install --device <tv> BestIPTV-webOS-1.5.3.ipk`.
 3. Запустите **Best IPTV** из списка приложений.
 
 ### B. Режим разработчика (без рута)
@@ -142,7 +154,7 @@ IPTV-плеер для телевизоров LG на webOS. Воспроизв�
    аккаунт разработчика LG). Включите **Dev Mode Session → Auto extend**, чтобы сессия продлевалась
    сама.
 2. На компьютере поставьте webOS CLI и выполните `ares-setup-device`, затем
-   `ares-install --device <tv> BestIPTV-webOS-1.5.0.ipk`.
+   `ares-install --device <tv> BestIPTV-webOS-1.5.3.ipk`.
 3. Запустите **Best IPTV**.
 
 ### Сборка пакета
@@ -178,11 +190,25 @@ cd .. && ares-package -o <out> dist/app service
 
 ## Пульт
 
-CH± — переключение каналов, OK — список каналов / панель (Настройки → Плеер), удержание OK — меню
-канала, ▲▼ — панель / мини-список, ◀ ▶ — перемотка по архиву, 0 — прошлый канал, цифры — номер
-канала, красная — программа / поиск, зелёная — избранное / аудио, жёлтая — сортировка, синяя —
-настройки, Назад — на экран выше. Цветные кнопки в программе и мини-списке настраиваются в
-Настройки → Плеер.
+CH± — переключение каналов (в программе передач — соседний канал в тот же день), OK — список
+каналов / панель, удержание OK — меню канала, ▲▼ — панель / мини-список, ◀ ▶ — перемотка по архиву,
+0 — прошлый канал, цифры — номер канала. Красная — программа передач, зелёная — избранное, жёлтая —
+сортировка (в списках поверх видео — поиск, в плеере — следующая аудиодорожка), синяя — прошлый канал
+в плеере и списках поверх видео (в меню — вернуться к каналу или настройки), Назад — на экран выше.
+OK, ▲, «Каналы» и цветные кнопки меняются в Настройки → Плеер → **Кнопки пульта**.
+
+## Что нового в 1.5.3
+
+- **У каждой цветной кнопки одно значение** (см. выше); четыре кнопки панели плеера идут в том же порядке.
+- **Настройки упорядочены:** порядок категорий и редактор — одна строка, один таймер скрывает все меню
+  поверх видео, часы — в «Плеер», размеры — в «Вид и тема», сдвиг времени — в разделе EPG. Заработал
+  **язык звука по умолчанию**.
+- **Настройки → Плеер → Кнопки пульта:** OK, ▲, «Каналы» и четыре цветные кнопки на одной странице.
+- **Сброс меняет только настройки:** плейлисты, свои источники EPG, избранное, скрытые каналы, свой порядок,
+  PIN-код и история просмотра остаются; по умолчанию выбрано «Нет».
+- **CH+ / CH− в программе передач** — соседний канал в тот же день. Передача из архива канала с PIN-кодом,
+  запущенная из программы, спрашивает PIN.
+- **«Каналы» в левом меню** сразу открывают список каналов, без экрана папок.
 
 ## Возможности
 
