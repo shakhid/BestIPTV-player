@@ -199,7 +199,6 @@ Section /o "$(SEC_EPG)" SecEpg
   FileWrite $0 "http://epg.one/epg2.xml.gz$\r$\n"
   FileWrite $0 "https://iptvx.one/EPG$\r$\n"
   FileWrite $0 "off http://epg.it999.ru/edem.xml.gz$\r$\n"     ; выключены — включить галочкой в программе
-  FileWrite $0 "off http://epg.it999.ru/ru2.xml.gz$\r$\n"
   FileWrite $0 "off https://epgx.net/epg.xml.gz$\r$\n"
   FileClose $0
 SectionEnd

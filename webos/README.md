@@ -63,7 +63,7 @@ cd .. && ares-package -o <out> dist/app service
 
 ## Programme guide (EPG)
 
-- Settings → Programme guide (EPG) lists the XMLTV sources (default **epg.one** and **iptvx.one**; it999 edem / ru2 and
+- Settings → Programme guide (EPG) lists the XMLTV sources (default **epg.one** and **iptvx.one**; it999 edem and
   epgx.net are available but off). ◀ ▶ on a source turns it on/off, OK deletes it,
   «+ Add EPG source» adds your own XMLTV link.
 - Channels are matched by `tvg-id` and by name. The guide is downloaded by the background service and
@@ -179,8 +179,8 @@ cd .. && ares-package -o <out> dist/app service
 
 ## Программа передач (EPG)
 
-- Настройки → Программа передач (EPG): список источников XMLTV (по умолчанию **epg.one** и **iptvx.one**; it999 edem /
-  ru2 и epgx.net есть, но выключены). ◀ ▶ на источнике — вкл/выкл, OK — удалить,
+- Настройки → Программа передач (EPG): список источников XMLTV (по умолчанию **epg.one** и **iptvx.one**; it999 edem
+  и epgx.net есть, но выключены). ◀ ▶ на источнике — вкл/выкл, OK — удалить,
   «+ Добавить источник EPG» — своя ссылка XMLTV.
 - Каналы сопоставляются по `tvg-id` и названию. Программу загружает фоновая служба и обновляет раз в
   6 / 12 / 24 часа или раз в 2 дня; «Загрузить сейчас» — сразу.

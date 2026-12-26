@@ -36,8 +36,9 @@ def main() -> int:
     from .storage import Settings
 
     settings = Settings()
-    from .extepg import seed_defaults, seed_extras
+    from .extepg import drop_retired, seed_defaults, seed_extras
     seed_defaults(settings)               # EPG из установщика (галочка «рекомендуемые EPG»)
+    drop_retired(settings)                # убранные из программы источники — удалить у старых установок, один раз
     seed_extras(settings)                 # дополнительные источники — один раз, выключенными
     # элементы поверх видео — отдельные «родные» окна; соседей при этом родными не делать
     QApplication.setAttribute(Qt.AA_DontCreateNativeWidgetSiblings)

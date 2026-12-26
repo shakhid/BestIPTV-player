@@ -64,7 +64,7 @@ The Windows version checks GitHub at start-up. When a newer release is out it as
 - **All sources are searched.** If several third-party sources have the channel, the one with the longest archive (programmes further back in the past) or the one still running now is taken.
 - **Russian guide rule** (Windows). With the interface in Russian: if a channel's guide is not in Russian (for example TLC in German) but a third-party one is, the third-party guide is used (checked by the share of Cyrillic letters in the titles). It can be turned off (*Russian guide*).
 - **Archive.** Past programmes with ↺ can be played from the archive when the playlist gives `catchup`; the guide keeps as many days back as you set (0–14) and as the source has.
-- **Refresh.** Third-party guides are downloaded again every 6 h / 12 h / 1 day / 2 days; sources can be turned on/off one by one.
+- **Refresh.** Third-party guides are downloaded again every 6 h / 12 h / 1 day / 2 days; sources can be turned on/off or deleted one by one.
 
 Ready-made third-party sources (copy any of them):
 
@@ -73,8 +73,7 @@ Ready-made third-party sources (copy any of them):
 | 1 | `http://epg.one/epg2.xml.gz` | on |
 | 2 | `https://iptvx.one/EPG` | on |
 | 3 | `http://epg.it999.ru/edem.xml.gz` | off |
-| 4 | `http://epg.it999.ru/ru2.xml.gz` | off |
-| 5 | `https://epgx.net/epg.xml.gz` | off |
+| 4 | `https://epgx.net/epg.xml.gz` | off |
 
 ### LG webOS TV
 
@@ -224,7 +223,7 @@ Windows 10 1903+ / 11 · 64-бит · телевизоры LG webOS (с root, Ho
 - **Ищем во всех источниках.** Если канал есть в нескольких сторонних источниках, берётся тот, где архив длиннее (передачи дальше в прошлое) или передача идёт прямо сейчас.
 - **Правило русской программы** (Windows). Когда интерфейс на русском: если программа канала не на русском (например, TLC на немецком), а сторонняя на русском — берётся сторонняя (по доле кириллицы в названиях). Можно выключить (*Русская программа*).
 - **Архив.** Прошедшие передачи со значком ↺ можно смотреть из архива, если плейлист даёт `catchup`; программа хранится на столько дней назад, сколько вы задали (0–14) и сколько есть в источнике.
-- **Обновление.** Сторонние программы скачиваются заново раз в 6 ч / 12 ч / 1 день / 2 дня; каждый источник можно включить или выключить.
+- **Обновление.** Сторонние программы скачиваются заново раз в 6 ч / 12 ч / 1 день / 2 дня; каждый источник можно включить, выключить или удалить.
 
 Готовые сторонние источники (скопируйте любой):
 
@@ -233,8 +232,7 @@ Windows 10 1903+ / 11 · 64-бит · телевизоры LG webOS (с root, Ho
 | 1 | `http://epg.one/epg2.xml.gz` | включён |
 | 2 | `https://iptvx.one/EPG` | включён |
 | 3 | `http://epg.it999.ru/edem.xml.gz` | выключен |
-| 4 | `http://epg.it999.ru/ru2.xml.gz` | выключен |
-| 5 | `https://epgx.net/epg.xml.gz` | выключен |
+| 4 | `https://epgx.net/epg.xml.gz` | выключен |
 
 <a id="lg-webos"></a>
 

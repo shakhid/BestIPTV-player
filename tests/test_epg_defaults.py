@@ -33,7 +33,7 @@ assert [bool(x.get("off")) for x in s3["ext_epg"]] == [False, True]
 # дополнительные источники: старой установке — один раз, выключенными, в конец; удалённые не возвращаются
 s4 = Settings(); s4["ext_epg"] = [{"id": "x1", "kind": "url", "location": "http://epg.one/epg2.xml.gz"}]
 s4["ext_epg_offered"] = []
-assert seed_extras(s4) == 3
+assert seed_extras(s4) == 2
 assert [x["location"] for x in s4["ext_epg"]] == ["http://epg.one/epg2.xml.gz"] + list(EXTRA_OFF)
 assert all(x.get("off") for x in s4["ext_epg"][1:]) and not s4["ext_epg"][0].get("off")
 assert seed_extras(s4) == 0
@@ -41,4 +41,17 @@ s4["ext_epg"] = s4["ext_epg"][:1]
 assert seed_extras(s4) == 0 and len(s4["ext_epg"]) == 1
 s5 = Settings()
 assert s5["ext_epg_offered"] == list(EXTRA_OFF)                    # сохранилось
+# убранный источник (it999 ru2): удаляется у старой установки один раз; добавленный потом вручную остаётся
+from bestiptv.extepg import RETIRED, drop_retired
+old = {"id": "r2", "kind": "url", "location": RETIRED[0]}
+s6 = Settings()
+s6["ext_epg"] = [{"id": "x1", "kind": "url", "location": "http://epg.one/epg2.xml.gz"}, dict(old, off=True)]
+s6["ext_epg_offered"] = [EXTRA_OFF[0], RETIRED[0], EXTRA_OFF[1]]
+s6["ext_epg_map"] = {"a": "r2|1", "b": "x1|2", "c": ""}
+assert drop_retired(s6) == 1 and [x["id"] for x in s6["ext_epg"]] == ["x1"]
+assert s6["ext_epg_map"] == {"b": "x1|2", "c": ""}
+assert seed_extras(s6) == 0                                       # остальные заново не предлагаются
+s6["ext_epg"] = s6["ext_epg"] + [old]
+assert drop_retired(s6) == 0 and len(s6["ext_epg"]) == 2
+assert RETIRED[0] not in Settings()["ext_epg_offered"]            # сохранилось
 print("test_epg_defaults OK")

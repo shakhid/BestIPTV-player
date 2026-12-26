@@ -376,8 +376,9 @@
   // the guide addresses written in the playlist (url-tvg) are added to Сторонний EPG once
   function addEpgUrls(urls) {
     if (!urls || !urls.length) return;
-    var src = Store.get('epgSources'), added = 0;
+    var src = Store.get('epgSources'), gone = Store.get('epgDeleted') || [], added = 0;
     urls.slice(0, 3).forEach(function (u) {
+      if (gone.indexOf(u) >= 0) return;            // deleted by hand: a playlist refresh does not bring it back
       if (src.some(function (x) { return x.url === u; })) return;
       var host = u.replace(/^https?:\/\//i, '').split(/[\/?#]/)[0];
       src.push({ id: 'M3U · ' + host, url: u, on: true, custom: true }); added++;
@@ -3175,7 +3176,9 @@
   function askDeleteSource(i) {
     var src = Store.get('epgSources'), s0 = src[i]; if (!s0) return;
     confirmDlg(tr('src_del_q', s0.id || s0.url), function () {
-      src.splice(i, 1); Store.save();
+      src.splice(i, 1);
+      var gone = (Store.get('epgDeleted') || []).filter(function (u) { return u !== s0.url; });
+      gone.push(s0.url); Store.set('epgDeleted', gone.slice(-50));
       S.settingsOpt = Math.max(0, S.settingsOpt - 1); renderSettingsOpts(); toast(tr('src_deleted'));
     });
   }
