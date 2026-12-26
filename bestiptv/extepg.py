@@ -99,7 +99,28 @@ def seed_defaults(settings, folder=None) -> int:
 
 # Дополнительные источники: у всех (и у старых установок) появляются один раз, выключенными — включить
 # можно галочкой в «Настройки → Сторонний EPG». Удалённый пользователем не возвращается.
-EXTRA_OFF = ("http://epg.it999.ru/edem.xml.gz", "http://epg.it999.ru/ru2.xml.gz", "https://epgx.net/epg.xml.gz")
+EXTRA_OFF = ("http://epg.it999.ru/edem.xml.gz", "https://epgx.net/epg.xml.gz")
+# Раньше предлагались, теперь убраны из программы: у старых установок удаляются из списка один раз.
+RETIRED = ("http://epg.it999.ru/ru2.xml.gz",)
+
+
+def drop_retired(settings, retired=RETIRED) -> int:
+    """Убрать из списка источники RETIRED, которые добавила сама программа (они есть в ext_epg_offered).
+    Добавленный потом вручную остаётся. Возвращает число удалённых."""
+    gone = [u for u in settings["ext_epg_offered"] if u in retired]
+    if not gone:
+        return 0
+    urls = {u.rstrip("/").lower() for u in gone}
+    cur = list(settings["ext_epg"])
+    ids = [x["id"] for x in cur if x.get("kind") == "url" and x["location"].rstrip("/").lower() in urls]
+    settings["ext_epg"] = [x for x in cur if x["id"] not in ids]
+    settings["ext_epg_map"] = {k: v for k, v in settings["ext_epg_map"].items() if v.split("|", 1)[0] not in ids}
+    settings["ext_epg_offered"] = [u for u in settings["ext_epg_offered"] if u not in gone]
+    try:
+        settings.save()
+    except Exception:
+        pass
+    return len(ids)
 
 
 def seed_extras(settings, extras=EXTRA_OFF) -> int:

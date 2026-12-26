@@ -21,10 +21,11 @@
       { id: 'epg.one', url: 'http://epg.one/epg2.xml.gz', on: true },
       { id: 'iptvx.one', url: 'https://iptvx.one/EPG', on: true },
       { id: 'it999 edem', url: 'http://epg.it999.ru/edem.xml.gz', on: false },   // 1.3.4: off until turned on
-      { id: 'it999 ru2', url: 'http://epg.it999.ru/ru2.xml.gz', on: false },
       { id: 'epgx.net', url: 'https://epgx.net/epg.xml.gz', on: false }
     ],
     srcAdded134: false,      // 1.3.4: the it999/epgx sources were added once to an existing list
+    epgDeleted: [],          // addresses of deleted sources: a playlist's own url-tvg does not come back
+    ru2Gone: false,          // the it999 ru2 source was dropped from the app: removed once from an existing list
     backDays: 1, fwdDays: 3,
     resumePos: true,
     audioMem: true,          // remember audio track per channel
@@ -100,6 +101,11 @@
       });
       data.srcAdded134 = true;
     }
+    // it999 ru2 is no longer offered: take it out once (added by hand later, it stays)
+    if (!data.ru2Gone) {
+      data.epgSources = data.epgSources.filter(function (x) { return !x || x.url !== 'http://epg.it999.ru/ru2.xml.gz'; });
+      data.ru2Gone = true;
+    }
     // favourites keep their order (1.0.5); older versions had only the uid map
     if (!Array.isArray(data.favList)) { data.favList = []; for (var f in data.favorites) data.favList.push(f); }
     return data;
@@ -115,7 +121,7 @@
   // 1.5.2: Настройки → О программе → «Сбросить настройки». Not settings, so they stay: playlists and
   // own EPG sources, favourites, everything hidden / locked / put in order by hand, the PIN (else a reset would
   // open the locked channels), and what was watched
-  var KEEP = ['localPls',
+  var KEEP = ['localPls', 'epgDeleted',
     'favorites', 'favList', 'favOrder', 'hidden', 'hiddenCats', 'locked', 'lockedCats', 'pin',
     'chSort', 'chOrder', 'catSort', 'catOrder', 'catRecent', 'playCount', 'history', 'archPos', 'audioByChannel',
     'lastPlaylistId', 'lastGroupId', 'lastChannelUid'];
@@ -123,7 +129,7 @@
     var own = data.epgSources.filter(function (s) { return s && !DEFAULTS.epgSources.some(function (d) { return d.url === s.url; }); });
     for (var k in DEFAULTS) if (KEEP.indexOf(k) < 0) data[k] = clone(DEFAULTS[k]);
     data.epgSources = data.epgSources.concat(own);
-    data.ck151 = data.srcAdded134 = true;     // the one-time migrations are done
+    data.ck151 = data.srcAdded134 = data.ru2Gone = true;     // the one-time migrations are done
     clearTimeout(saveTimer); saveTimer = null;
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch (e) {}   // now: the page reloads right after
   }

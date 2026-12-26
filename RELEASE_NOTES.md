@@ -6,6 +6,10 @@
 - Source code: `BestIPTV-src-1.2.1.zip`.
 
 ### What's new
+**Rebuilt on 2026-12-26 (same version numbers)**
+- Both apps: the third-party EPG source `epg.it999.ru/ru2.xml.gz` is removed, also from the list of an installed app. If you already have 1.2.1 / 1.5.3, install the files below over it: the same version is not offered as an update.
+- webOS: an EPG source taken from the playlist (`url-tvg`) and then deleted no longer comes back when the playlist refreshes.
+
 **Windows 1.2.1**
 - The installer's *Recommended third-party EPG* box is now **unticked by default**. If your playlist has no TV guide of its own, tick it or add a source later in Settings → Third-party EPG.
 
@@ -27,6 +31,10 @@
 - Исходники: `BestIPTV-src-1.2.1.zip`.
 
 ### Что нового
+**Пересобрано 26.12.2026 (номера версий те же)**
+- Обе программы: убран сторонний источник EPG `epg.it999.ru/ru2.xml.gz`, в том числе из списка уже установленной программы. Если у вас уже стоит 1.2.1 / 1.5.3, поставьте файлы ниже поверх: та же версия как обновление не предлагается.
+- webOS: удалённый источник EPG из плейлиста (`url-tvg`) больше не возвращается при обновлении плейлиста.
+
 **Windows 1.2.1**
 - Галочка *Рекомендуемые сторонние EPG* в установщике теперь **по умолчанию снята**. Если в вашем плейлисте нет своей программы передач, поставьте её или добавьте источник потом в Настройки → Сторонний EPG.
 
